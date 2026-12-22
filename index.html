@@ -1,0 +1,1989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hive Crest AI Assistant</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- SheetJS for Excel (.xlsx / .xls / .csv) -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Smooth Panel Transitions */
+        .tab-panel { animation: fadeIn 0.2s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Print Styles for MoM & Email */
+        @media print {
+            body * { visibility: hidden; }
+            .print-active, .print-active * { visibility: visible; }
+            .print-active {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased overflow-x-hidden">
+
+    <div class="min-h-screen flex flex-col md:flex-row">
+
+        <!-- Mobile Top Header -->
+        <header class="md:hidden bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+            <div class="flex items-center gap-2.5">
+                <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20fill%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%2264%22%20y2%3D%2264%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%231e1b4b%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%234338ca%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22gold%22%20x1%3D%2212%22%20y1%3D%2210%22%20x2%3D%2252%22%20y2%3D%2254%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23fcd34d%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23f59e0b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cpath%20d%3D%22M32%2010L51%2021V43L32%2054L13%2043V21L32%2010Z%22%20stroke%3D%22url(%23gold)%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20fill%3D%22rgba(245%2C158%2C11%2C0.10)%22%2F%3E%3Cpath%20d%3D%22M32%2018L44%2025V39L32%2046L20%2039V25L32%2018Z%22%20stroke%3D%22%23e0e7ff%22%20stroke-width%3D%221.5%22%20stroke-opacity%3D%220.45%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2237%22%20text-anchor%3D%22middle%22%20font-family%3D%22Inter%2CArial%2Csans-serif%22%20font-size%3D%2217%22%20font-weight%3D%22800%22%20fill%3D%22%23ffffff%22%20letter-spacing%3D%22-0.5%22%3EHC%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Hive Crest AI Assistant Logo" class="w-8 h-8 rounded-lg shadow-sm object-cover shrink-0">
+                <span class="font-bold text-slate-900 text-sm leading-tight">Hive Crest AI Assistant</span>
+            </div>
+            <button id="mobile-menu-btn" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Open menu">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+        </header>
+
+        <!-- Mobile Drawer Overlay -->
+        <div id="mobile-drawer-overlay" class="fixed inset-0 bg-slate-900/40 z-40 hidden md:hidden backdrop-blur-xs"></div>
+
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="fixed md:sticky top-0 left-0 z-50 h-screen w-64 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out shrink-0">
+            <!-- Brand -->
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-3 min-w-0">
+                    <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20fill%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%2264%22%20y2%3D%2264%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%231e1b4b%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%234338ca%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22gold%22%20x1%3D%2212%22%20y1%3D%2210%22%20x2%3D%2252%22%20y2%3D%2254%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23fcd34d%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23f59e0b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cpath%20d%3D%22M32%2010L51%2021V43L32%2054L13%2043V21L32%2010Z%22%20stroke%3D%22url(%23gold)%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20fill%3D%22rgba(245%2C158%2C11%2C0.10)%22%2F%3E%3Cpath%20d%3D%22M32%2018L44%2025V39L32%2046L20%2039V25L32%2018Z%22%20stroke%3D%22%23e0e7ff%22%20stroke-width%3D%221.5%22%20stroke-opacity%3D%220.45%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2237%22%20text-anchor%3D%22middle%22%20font-family%3D%22Inter%2CArial%2Csans-serif%22%20font-size%3D%2217%22%20font-weight%3D%22800%22%20fill%3D%22%23ffffff%22%20letter-spacing%3D%22-0.5%22%3EHC%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Hive Crest AI Assistant Logo" class="w-10 h-10 rounded-xl shadow-md shadow-indigo-900/15 object-cover shrink-0">
+                    <div class="min-w-0">
+                        <h1 class="font-bold text-slate-900 leading-tight text-sm truncate">Hive Crest</h1>
+                        <p class="text-[11px] text-amber-600 font-semibold leading-tight truncate">AI Assistant</p>
+                    </div>
+                </div>
+                <button id="close-drawer-btn" class="md:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100" aria-label="Close menu">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+                <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors bg-brand-50 text-brand-700">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button data-tab="chat" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="message-square" class="w-4 h-4"></i>
+                    <span>AI Office Chat</span>
+                </button>
+                <button data-tab="mom" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="file-audio" class="w-4 h-4"></i>
+                    <span>MoM Generator</span>
+                    <span class="ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-indigo-100 text-brand-700">Audio</span>
+                </button>
+                <button data-tab="excel" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="table-2" class="w-4 h-4"></i>
+                    <span>Excel Works</span>
+                </button>
+                <button data-tab="email" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="mail" class="w-4 h-4"></i>
+                    <span>Email &amp; Memo Drafter</span>
+                </button>
+                <button data-tab="tasks" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="check-square" class="w-4 h-4"></i>
+                    <span>Tasks &amp; Follow-ups</span>
+                </button>
+                <button data-tab="employees" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    <span>Employees</span>
+                    <span class="ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800">4</span>
+                </button>
+            </nav>
+
+            <!-- Footer Status -->
+            <div class="p-4 border-t border-slate-100">
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                    <div class="flex items-center gap-2 text-xs font-medium text-slate-700 mb-1">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span>Hive Crest Ready</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">Gemini AI &amp; Free IndexedDB Web Storage.</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 pb-24 md:pb-8">
+            <div class="max-w-6xl mx-auto">
+
+                <!-- 1. DASHBOARD (Clean: Only Welcome Banner + 6 Quick-Launch Cards) -->
+                <section id="tab-dashboard" class="tab-panel space-y-6">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div class="flex items-center gap-4 min-w-0">
+                            <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20fill%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%2264%22%20y2%3D%2264%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%231e1b4b%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%234338ca%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22gold%22%20x1%3D%2212%22%20y1%3D%2210%22%20x2%3D%2252%22%20y2%3D%2254%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23fcd34d%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23f59e0b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cpath%20d%3D%22M32%2010L51%2021V43L32%2054L13%2043V21L32%2010Z%22%20stroke%3D%22url(%23gold)%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20fill%3D%22rgba(245%2C158%2C11%2C0.10)%22%2F%3E%3Cpath%20d%3D%22M32%2018L44%2025V39L32%2046L20%2039V25L32%2018Z%22%20stroke%3D%22%23e0e7ff%22%20stroke-width%3D%221.5%22%20stroke-opacity%3D%220.45%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2237%22%20text-anchor%3D%22middle%22%20font-family%3D%22Inter%2CArial%2Csans-serif%22%20font-size%3D%2217%22%20font-weight%3D%22800%22%20fill%3D%22%23ffffff%22%20letter-spacing%3D%22-0.5%22%3EHC%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Hive Crest AI Assistant Logo" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl shadow-md shadow-indigo-900/15 object-cover shrink-0">
+                            <div class="min-w-0">
+                                <h2 class="text-xl sm:text-2xl font-bold text-slate-900 leading-tight">Hive Crest AI Assistant</h2>
+                                <p class="text-sm text-slate-500 mt-0.5" id="current-date-label">Your daily office command center.</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <button onclick="switchTab('mom')" class="inline-flex items-center gap-2 px-3.5 py-2.5 bg-white border border-slate-200 hover:border-brand-300 text-slate-700 text-sm font-medium rounded-xl shadow-xs transition-colors">
+                                <i data-lucide="mic" class="w-4 h-4 text-brand-600"></i>
+                                <span>New Audio MoM</span>
+                            </button>
+                            <button onclick="switchTab('chat')" class="inline-flex items-center gap-2 px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium rounded-xl shadow-sm transition-colors">
+                                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                <span>Ask AI Assistant</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Launch Grid (6 Modules) -->
+                    <div>
+                        <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Quick Launch Modules</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <button onclick="switchTab('chat')" class="text-left group bg-white p-5 rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-md transition-all">
+                                <div class="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+                                    <i data-lucide="message-square" class="w-5 h-5"></i>
+                                </div>
+                                <h4 class="font-semibold text-slate-900 mb-1">AI Office Chat</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">Draft field reports, HRMS memos, summaries, and polite replies with one-click prompts.</p>
+                            </button>
+
+                            <button onclick="switchTab('mom')" class="text-left group bg-white p-5 rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-md transition-all">
+                                <div class="flex items-center justify-between mb-3">
+                                    <div class="w-10 h-10 rounded-xl bg-indigo-50 text-brand-600 flex items-center justify-center group-hover:scale-105 transition-transform">
+                                        <i data-lucide="file-audio" class="w-5 h-5"></i>
+                                    </div>
+                                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-brand-700 border border-indigo-200">Audio &amp; URL</span>
+                                </div>
+                                <h4 class="font-semibold text-slate-900 mb-1">MoM Generator</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">Generate Minutes of Meeting from text notes, uploaded audio files, or direct URLs.</p>
+                            </button>
+
+                            <button onclick="switchTab('excel')" class="text-left group bg-white p-5 rounded-2xl border border-slate-200 hover:border-emerald-300 hover:shadow-md transition-all">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+                                    <i data-lucide="table-2" class="w-5 h-5"></i>
+                                </div>
+                                <h4 class="font-semibold text-slate-900 mb-1">Excel Works</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">Upload .xlsx/.xls/.csv sheets, generate formulas, clean data, summarize, and export Excel files.</p>
+                            </button>
+
+                            <button onclick="switchTab('email')" class="text-left group bg-white p-5 rounded-2xl border border-slate-200 hover:border-sky-300 hover:shadow-md transition-all">
+                                <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+                                    <i data-lucide="mail" class="w-5 h-5"></i>
+                                </div>
+                                <h4 class="font-semibold text-slate-900 mb-1">Email &amp; Memo Drafter</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">Compose formal, polite, urgent, or follow-up emails and memos with instant copy and print.</p>
+                            </button>
+
+                            <button onclick="switchTab('tasks')" class="text-left group bg-white p-5 rounded-2xl border border-slate-200 hover:border-amber-300 hover:shadow-md transition-all">
+                                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+                                    <i data-lucide="check-square" class="w-5 h-5"></i>
+                                </div>
+                                <h4 class="font-semibold text-slate-900 mb-1">Tasks &amp; Follow-ups</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">Track priorities, due dates, and daily deliverables — saved automatically in your browser.</p>
+                            </button>
+
+                            <button onclick="switchTab('employees')" class="text-left group bg-white p-5 rounded-2xl border border-slate-200 hover:border-amber-400 hover:shadow-md transition-all">
+                                <div class="flex items-center justify-between mb-3">
+                                    <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%2064%22%20fill%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22fBack%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%2264%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f59e0b%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23d97706%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22fFront%22%20x1%3D%220%22%20y1%3D%2218%22%20x2%3D%220%22%20y2%3D%2260%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23fde047%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23f59e0b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M4%2014C4%2010.6863%206.68629%208%2010%208H29L35%2015H70C73.3137%2015%2076%2017.6863%2076%2021V52C76%2055.3137%2073.3137%2058%2070%2058H10C6.68629%2058%204%2055.3137%204%2052V14Z%22%20fill%3D%22url(%23fBack)%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%2217%22%20width%3D%2260%22%20height%3D%2210%22%20rx%3D%222%22%20fill%3D%22%23fef9c3%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%2222%22%20width%3D%2272%22%20height%3D%2236%22%20rx%3D%226%22%20fill%3D%22url(%23fFront)%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%2222%22%20width%3D%2272%22%20height%3D%223%22%20fill%3D%22%23fef08a%22%20fill-opacity%3D%220.65%22%2F%3E%3C%2Fsvg%3E" alt="Save Files Folder" class="w-11 h-9 object-contain group-hover:scale-105 transition-transform">
+                                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">4 Workspaces</span>
+                                </div>
+                                <h4 class="font-semibold text-slate-900 mb-1">Employees</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">Separate workspaces &amp; <strong>Save Files</strong> folders for Vigneswaran, Nandhini, Eswar, and Guest User.</p>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. AI OFFICE CHAT -->
+                <section id="tab-chat" class="tab-panel hidden space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-900">AI Office Chat</h2>
+                            <p class="text-sm text-slate-500">Ask anything, polish text, summarize notes, or draft office documents.</p>
+                        </div>
+                        <button id="clear-chat-btn" class="text-xs font-medium text-slate-500 hover:text-rose-600 px-3 py-1.5 rounded-lg hover:bg-rose-50 border border-slate-200 bg-white transition-colors self-start sm:self-auto">
+                            Clear chat
+                        </button>
+                    </div>
+
+                    <!-- One-Click Office Prompt Chips -->
+                    <div class="flex flex-wrap gap-2">
+                        <button class="prompt-chip text-xs bg-white border border-slate-200 hover:border-brand-300 hover:bg-brand-50 text-slate-700 px-3 py-1.5 rounded-full transition-colors">Draft Follow-up Email</button>
+                        <button class="prompt-chip text-xs bg-white border border-slate-200 hover:border-brand-300 hover:bg-brand-50 text-slate-700 px-3 py-1.5 rounded-full transition-colors">Field Work Report</button>
+                        <button class="prompt-chip text-xs bg-white border border-slate-200 hover:border-brand-300 hover:bg-brand-50 text-slate-700 px-3 py-1.5 rounded-full transition-colors">HRMS Leave Policy Memo</button>
+                        <button class="prompt-chip text-xs bg-white border border-slate-200 hover:border-brand-300 hover:bg-brand-50 text-slate-700 px-3 py-1.5 rounded-full transition-colors">Summarize Notes</button>
+                    </div>
+
+                    <!-- Chat Window -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col h-[520px] sm:h-[580px]">
+                        <div id="chat-messages" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+                            <div class="flex items-start gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center shrink-0">
+                                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                </div>
+                                <div class="bg-slate-50 border border-slate-200/80 rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-slate-700 max-w-[85%] leading-relaxed">
+                                    Hello! I'm your <strong>Hive Crest AI Assistant</strong>. Click a prompt chip above or type your office request below.
+                                </div>
+                            </div>
+                        </div>
+                        <form id="chat-form" class="p-3 sm:p-4 border-t border-slate-100 bg-slate-50/50 rounded-b-2xl flex items-end gap-2">
+                            <textarea id="chat-input" rows="1" placeholder="Type your office request here..." class="flex-1 resize-none bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 max-h-32"></textarea>
+                            <button id="chat-send-btn" type="submit" class="px-4 py-2.5 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white rounded-xl text-sm font-medium flex items-center gap-1.5 transition-colors shrink-0">
+                                <span>Send</span>
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- 3. MoM GENERATOR (TEXT / UPLOAD AUDIO / URL) -->
+                <section id="tab-mom" class="tab-panel hidden space-y-5">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Minutes of Meeting (MoM) Generator</h2>
+                        <p class="text-sm text-slate-500">Choose an input method: paste text notes, upload an audio recording, or provide an audio/video URL.</p>
+                    </div>
+
+                    <!-- 3 Input Method Tabs -->
+                    <div class="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                        <button type="button" data-method="text" class="mom-method-btn px-4 py-3 rounded-xl text-sm font-semibold bg-brand-600 text-white shadow-xs transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="align-left" class="w-4 h-4"></i>
+                            <span>Text / Notes</span>
+                        </button>
+                        <button type="button" data-method="audio" class="mom-method-btn px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="mic" class="w-4 h-4"></i>
+                            <span>Upload Audio</span>
+                        </button>
+                        <button type="button" data-method="url" class="mom-method-btn px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="link" class="w-4 h-4"></i>
+                            <span>Audio / Video URL</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <form id="mom-form" class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4 h-fit">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Meeting Title</label>
+                                <input id="mom-title" type="text" required placeholder="e.g., Q4 Sales & Marketing Sync" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Date</label>
+                                    <input id="mom-date" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Attendees</label>
+                                    <input id="mom-attendees" type="text" placeholder="e.g., Vigneswaran, Nandhini" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+                                </div>
+                            </div>
+
+                            <!-- Text / Notes -->
+                            <div id="mom-panel-text" class="mom-input-panel space-y-1.5">
+                                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide">Raw Notes / Transcript</label>
+                                <textarea id="mom-notes" rows="7" placeholder="Paste rough bullet points, meeting transcript, or decisions discussed..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 resize-y"></textarea>
+                            </div>
+
+                            <!-- Upload Audio -->
+                            <div id="mom-panel-audio" class="mom-input-panel hidden space-y-3">
+                                <div id="mom-dropzone" class="border-2 border-dashed border-slate-300 hover:border-brand-400 bg-slate-50/70 hover:bg-brand-50/30 rounded-2xl p-6 text-center cursor-pointer transition-colors">
+                                    <input id="mom-audio-file" type="file" accept=".mp3,.wav,.m4a,.ogg,.webm,audio/*" class="hidden">
+                                    <div class="w-11 h-11 mx-auto rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mb-2.5">
+                                        <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+                                    </div>
+                                    <p class="text-sm font-semibold text-slate-800">Click to browse or drag &amp; drop audio</p>
+                                    <p class="text-xs text-slate-500 mt-1">Supports MP3, WAV, M4A, OGG, WEBM (up to 20 MB)</p>
+                                </div>
+                                <div id="mom-audio-preview-card" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <div class="flex items-center gap-2.5 min-w-0">
+                                            <div class="w-9 h-9 rounded-lg bg-brand-100 text-brand-700 flex items-center justify-center shrink-0">
+                                                <i data-lucide="file-audio" class="w-4 h-4"></i>
+                                            </div>
+                                            <div class="min-w-0">
+                                                <p id="mom-audio-name" class="text-xs font-semibold text-slate-800 truncate">recording.mp3</p>
+                                                <p id="mom-audio-size" class="text-[11px] text-slate-500">0.0 MB</p>
+                                            </div>
+                                        </div>
+                                        <button type="button" id="mom-audio-remove-btn" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0" title="Remove audio">
+                                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                    <audio id="mom-audio-player" controls class="w-full h-9"></audio>
+                                </div>
+                            </div>
+
+                            <!-- Audio / Video URL -->
+                            <div id="mom-panel-url" class="mom-input-panel hidden space-y-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Direct Audio / Video URL</label>
+                                    <div class="relative">
+                                        <i data-lucide="link-2" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                        <input id="mom-url-input" type="url" placeholder="https://example.com/meeting-recording.mp3" class="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+                                    </div>
+                                </div>
+                                <div id="mom-url-feedback" class="hidden rounded-xl p-3 text-xs leading-relaxed border"></div>
+                                <p class="text-[11px] text-slate-500 leading-relaxed">Works best with direct public audio links (.mp3, .wav, .m4a). For YouTube, Google Drive, or Zoom links blocked by CORS, download the audio and use <strong>Upload Audio</strong>.</p>
+                            </div>
+
+                            <button id="mom-generate-btn" type="submit" class="w-full py-2.5 px-4 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-medium text-sm rounded-xl flex items-center justify-center gap-2 transition-colors">
+                                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                <span>Generate MoM</span>
+                            </button>
+                        </form>
+
+                        <!-- Formatted MoM Output -->
+                        <div class="lg:col-span-7 flex flex-col">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Formatted Document</span>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <button id="mom-copy-btn" disabled class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 transition-colors">
+                                        <i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy</span>
+                                    </button>
+                                    <button id="mom-download-txt-btn" disabled class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 transition-colors">
+                                        <i data-lucide="file-text" class="w-3.5 h-3.5"></i><span>Download .txt</span>
+                                    </button>
+                                    <button id="mom-download-doc-btn" disabled class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 transition-colors">
+                                        <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Download .doc</span>
+                                    </button>
+                                    <button id="mom-print-btn" disabled class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 transition-colors">
+                                        <i data-lucide="printer" class="w-3.5 h-3.5"></i><span>Print / PDF</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="mom-output-container" class="flex-1 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs min-h-[420px]">
+                                <div id="mom-placeholder" class="h-full flex flex-col items-center justify-center text-center py-16 text-slate-400">
+                                    <i data-lucide="file-text" class="w-10 h-10 mb-3 opacity-50"></i>
+                                    <p class="text-sm font-medium text-slate-500">Your formatted MoM will appear here</p>
+                                    <p class="text-xs mt-1">Includes Summary, Key Decisions, and an Action Items table.</p>
+                                </div>
+                                <div id="mom-output" class="hidden prose-sm max-w-none text-slate-800 space-y-4"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. EXCEL WORKS -->
+                <section id="tab-excel" class="tab-panel hidden space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-900">Excel Works</h2>
+                            <p class="text-sm text-slate-500">Upload .xlsx/.xls/.csv files, paste tabular data, run AI Excel actions, and export spreadsheets.</p>
+                        </div>
+                        <button type="button" id="excel-load-sample-btn" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors self-start sm:self-auto">
+                            <i data-lucide="database" class="w-3.5 h-3.5"></i>
+                            <span>Load Sample Sales Data</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="lg:col-span-5 space-y-4">
+                            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                                <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl">
+                                    <button type="button" data-excel-method="upload" class="excel-method-btn px-3 py-2 rounded-lg text-xs font-medium bg-white text-slate-900 shadow-xs transition-all flex items-center justify-center gap-1.5">
+                                        <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i><span>Upload File</span>
+                                    </button>
+                                    <button type="button" data-excel-method="paste" class="excel-method-btn px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-1.5">
+                                        <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i><span>Paste CSV</span>
+                                    </button>
+                                </div>
+
+                                <div id="excel-panel-upload" class="excel-input-panel space-y-3">
+                                    <div id="excel-dropzone" class="border-2 border-dashed border-slate-300 hover:border-emerald-400 bg-slate-50/70 hover:bg-emerald-50/30 rounded-2xl p-6 text-center cursor-pointer transition-colors">
+                                        <input id="excel-file-input" type="file" accept=".xlsx,.xls,.csv" class="hidden">
+                                        <div class="w-10 h-10 mx-auto rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-2">
+                                            <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                                        </div>
+                                        <p class="text-sm font-medium text-slate-700">Click to upload or drag &amp; drop</p>
+                                        <p class="text-xs text-slate-500 mt-0.5">Supports .xlsx, .xls, and .csv</p>
+                                    </div>
+                                    <div id="excel-sheet-selector-wrap" class="hidden">
+                                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Select Sheet</label>
+                                        <select id="excel-sheet-selector" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white text-slate-700"></select>
+                                    </div>
+                                </div>
+
+                                <div id="excel-panel-paste" class="excel-input-panel hidden space-y-3">
+                                    <textarea id="excel-paste-input" rows="6" placeholder="Outlet,Region,Sales,Target&#10;Sri Murugan Stores,Salem,45000,40000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 resize-y"></textarea>
+                                    <button type="button" id="excel-parse-paste-btn" class="w-full py-2 px-4 bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium rounded-xl transition-colors">Load Pasted Data</button>
+                                </div>
+
+                                <div id="excel-file-meta" class="hidden flex items-center justify-between gap-2 bg-emerald-50/70 border border-emerald-200/80 rounded-xl px-3.5 py-2.5">
+                                    <div class="min-w-0">
+                                        <p id="excel-active-name" class="text-xs font-semibold text-emerald-900 truncate">sales_data.xlsx</p>
+                                        <p id="excel-active-dims" class="text-[11px] text-emerald-700">0 rows × 0 cols</p>
+                                    </div>
+                                    <button type="button" id="excel-clear-btn" class="p-1.5 rounded-lg text-emerald-700 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Clear sheet">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- AI Quick Actions -->
+                            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                                <div>
+                                    <h3 class="text-xs font-semibold text-slate-700 uppercase tracking-wide mb-2.5">AI Excel Actions</h3>
+                                    <div class="flex flex-wrap gap-2">
+                                        <button type="button" data-excel-action="Generate Formula" class="excel-action-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-50 text-brand-700 border border-indigo-200 hover:bg-indigo-100 transition-colors">Generate Formula</button>
+                                        <button type="button" data-excel-action="Clean & Format Data" class="excel-action-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition-colors">Clean &amp; Format Data</button>
+                                        <button type="button" data-excel-action="Summarize / Analyze Sheet" class="excel-action-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors">Summarize / Analyze Sheet</button>
+                                        <button type="button" data-excel-action="Find Duplicates & Errors" class="excel-action-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition-colors">Find Duplicates &amp; Errors</button>
+                                        <button type="button" data-excel-action="Create Report Table" class="excel-action-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100 transition-colors">Create Report Table</button>
+                                    </div>
+                                </div>
+
+                                <form id="excel-ai-form" class="space-y-3">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Custom Instruction</label>
+                                        <textarea id="excel-custom-prompt" rows="3" placeholder="e.g., Write an XLOOKUP formula to match outlet codes, or flag rows where sales < target..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 resize-y"></textarea>
+                                    </div>
+                                    <button id="excel-run-ai-btn" type="submit" class="w-full py-2.5 px-4 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-medium text-sm rounded-xl flex items-center justify-center gap-2 transition-colors">
+                                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                        <span>Run AI Excel Assistant</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-7 space-y-5">
+                            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                                <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2">
+                                        <i data-lucide="table" class="w-4 h-4 text-slate-500"></i>
+                                        <span class="text-sm font-semibold text-slate-800">Spreadsheet Preview</span>
+                                        <span id="excel-preview-badge" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0 rows × 0 cols</span>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <button type="button" id="excel-copy-table-btn" disabled class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 transition-colors">
+                                            <i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy</span>
+                                        </button>
+                                        <button type="button" id="excel-export-csv-btn" disabled class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 transition-colors">
+                                            <i data-lucide="file-text" class="w-3.5 h-3.5"></i><span>.csv</span>
+                                        </button>
+                                        <button type="button" id="excel-export-xlsx-btn" disabled class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-40 transition-colors">
+                                            <i data-lucide="download" class="w-3.5 h-3.5"></i><span>.xlsx</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="excel-preview-container" class="overflow-x-auto max-h-72 overflow-y-auto">
+                                    <div class="py-12 px-4 text-center text-slate-400">
+                                        <i data-lucide="file-spreadsheet" class="w-9 h-9 mx-auto mb-2 opacity-50"></i>
+                                        <p class="text-sm font-medium text-slate-500">No spreadsheet loaded yet</p>
+                                        <p class="text-xs mt-0.5">Upload an Excel/CSV file, paste CSV, or load sample sales data.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                                <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2">
+                                        <i data-lucide="sparkles" class="w-4 h-4 text-brand-600"></i>
+                                        <span class="text-sm font-semibold text-slate-800">AI Output &amp; Formulas</span>
+                                    </div>
+                                    <button type="button" id="excel-copy-ai-btn" disabled class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 transition-colors">
+                                        <i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy Output</span>
+                                    </button>
+                                </div>
+                                <div id="excel-ai-output" class="p-5 min-h-[200px] text-sm text-slate-700 leading-relaxed space-y-3 overflow-x-auto">
+                                    <div class="py-10 text-center text-slate-400">
+                                        <p class="text-sm font-medium text-slate-500">AI results will appear here</p>
+                                        <p class="text-xs mt-1">Select an action or type a custom Excel instruction.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. EMAIL & MEMO DRAFTER -->
+                <section id="tab-email" class="tab-panel hidden space-y-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Email &amp; Memo Drafter</h2>
+                        <p class="text-sm text-slate-500">Enter recipient, subject, key points, and tone to generate a polished draft.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <form id="email-form" class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4 h-fit">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-2">Tone</label>
+                                <div class="grid grid-cols-2 gap-2" id="tone-selector">
+                                    <button type="button" data-tone="Formal" class="tone-btn px-3 py-2 rounded-xl text-xs font-medium border border-brand-500 bg-brand-50 text-brand-700 transition-colors">Formal</button>
+                                    <button type="button" data-tone="Polite" class="tone-btn px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-colors">Polite</button>
+                                    <button type="button" data-tone="Urgent" class="tone-btn px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-colors">Urgent</button>
+                                    <button type="button" data-tone="Follow-up" class="tone-btn px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-colors">Follow-up</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Recipient</label>
+                                <input id="email-recipient" type="text" required placeholder="e.g., Mr. Rajesh (ABC Corp) or All Staff" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Subject</label>
+                                <input id="email-subject" type="text" placeholder="e.g., Follow-up on Quotation #QT-402" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Key Points</label>
+                                <textarea id="email-points" rows="5" required placeholder="- Follow up on quotation #QT-402&#10;- Offer 5% discount if confirmed this week&#10;- Request a quick call tomorrow at 11 AM" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 resize-y"></textarea>
+                            </div>
+                            <div class="flex gap-2">
+                                <button id="email-generate-btn" type="submit" class="flex-1 py-2.5 px-4 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-medium text-sm rounded-xl flex items-center justify-center gap-2 transition-colors">
+                                    <i data-lucide="sparkles" class="w-4 h-4"></i><span>Generate Draft</span>
+                                </button>
+                                <button id="email-clear-btn" type="button" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm rounded-xl transition-colors">Clear</button>
+                            </div>
+                        </form>
+
+                        <div class="lg:col-span-7 flex flex-col">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Generated Draft</span>
+                                <div class="flex items-center gap-1.5">
+                                    <button id="email-copy-btn" disabled class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 transition-colors">
+                                        <i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy</span>
+                                    </button>
+                                    <button id="email-print-btn" disabled class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 transition-colors">
+                                        <i data-lucide="printer" class="w-3.5 h-3.5"></i><span>Print</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="email-output-container" class="flex-1 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs min-h-[380px] flex flex-col">
+                                <textarea id="email-output" readonly placeholder="Your polished email or office memo will appear here..." class="flex-1 w-full resize-none text-sm text-slate-800 leading-relaxed focus:outline-none bg-transparent"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. TASKS & FOLLOW-UPS -->
+                <section id="tab-tasks" class="tab-panel hidden space-y-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Tasks &amp; Follow-ups</h2>
+                        <p class="text-sm text-slate-500">Add tasks with priority and due dates. Everything saves automatically in your browser.</p>
+                    </div>
+
+                    <form id="task-form" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs grid grid-cols-1 sm:grid-cols-12 gap-3">
+                        <input id="task-title-input" type="text" required placeholder="Add a new task or client follow-up..." class="sm:col-span-5 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+                        <select id="task-priority-input" class="sm:col-span-2 px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white text-slate-700">
+                            <option value="High">High</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                        <input id="task-due-input" type="date" class="sm:col-span-3 px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white text-slate-700">
+                        <button type="submit" class="sm:col-span-2 px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium rounded-xl flex items-center justify-center gap-1.5 transition-colors">
+                            <i data-lucide="plus" class="w-4 h-4"></i><span>Add</span>
+                        </button>
+                    </form>
+
+                    <div class="flex items-center justify-between flex-wrap gap-3">
+                        <div class="inline-flex bg-slate-200/70 p-1 rounded-xl">
+                            <button data-filter="all" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-900 shadow-xs transition-all">All</button>
+                            <button data-filter="pending" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">Pending</button>
+                            <button data-filter="completed" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">Completed</button>
+                        </div>
+                        <span id="task-count-label" class="text-xs text-slate-500 font-medium"></span>
+                    </div>
+
+                    <div id="task-list" class="bg-white rounded-2xl border border-slate-200 shadow-xs divide-y divide-slate-100 overflow-hidden"></div>
+                </section>
+
+                <!-- 7. EMPLOYEES WORKSPACES (IndexedDB Free Large-Capacity Web Storage) -->
+                <section id="tab-employees" class="tab-panel hidden space-y-6">
+                    <!-- Directory View -->
+                    <div id="employees-directory-view" class="space-y-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <div>
+                                <h2 class="text-xl font-bold text-slate-900">Employees</h2>
+                                <p class="text-sm text-slate-500">Select a person to open their isolated workspace and <strong>Save Files</strong> folder.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" id="export-backup-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors">
+                                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                    <span>Export Backup</span>
+                                </button>
+                                <button type="button" id="import-backup-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors">
+                                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                    <span>Import Backup</span>
+                                </button>
+                                <input id="import-backup-input" type="file" accept=".json" class="hidden">
+                            </div>
+                        </div>
+
+                        <!-- Free Web Storage Usage Meter -->
+                        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-2">
+                            <div class="flex items-center justify-between gap-2 text-xs">
+                                <div class="flex items-center gap-2 font-semibold text-slate-700">
+                                    <i data-lucide="hard-drive" class="w-4 h-4 text-amber-600"></i>
+                                    <span>Free Web Storage (IndexedDB)</span>
+                                </div>
+                                <span id="storage-usage-text" class="text-slate-500 font-medium">Calculating...</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                <div id="storage-usage-bar" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 2%;"></div>
+                            </div>
+                        </div>
+
+                        <div id="employees-directory-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+                    </div>
+
+                    <!-- Individual Employee Workspace View -->
+                    <div id="employee-workspace-view" class="hidden space-y-6">
+                        <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <button type="button" id="back-to-employees-btn" class="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 transition-colors shrink-0" title="Back to Employees">
+                                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                                </button>
+                                <div id="ws-avatar" class="w-11 h-11 rounded-xl flex items-center justify-center text-white font-bold text-base shadow-sm shrink-0">V</div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
+                                        <button type="button" id="breadcrumb-employees-btn" class="hover:text-brand-600 transition-colors">Employees</button>
+                                        <span>/</span>
+                                        <span id="ws-breadcrumb-name" class="text-slate-800 font-semibold truncate">Vigneswaran</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+                                        <h2 id="ws-title" class="text-lg font-bold text-slate-900 leading-tight">Vigneswaran</h2>
+                                        <span id="ws-role-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-brand-700 border border-indigo-200">Employee Workspace</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" id="ws-back-text-btn" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors shrink-0 self-start sm:self-auto">
+                                <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                                <span>Back to Employees</span>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                            <!-- Left: Save Files Folder Dropzone & Quick Note Saver -->
+                            <div class="lg:col-span-5 space-y-5">
+                                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="flex items-center gap-2.5">
+                                            <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%2064%22%20fill%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22fBack%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%2264%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f59e0b%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23d97706%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22fFront%22%20x1%3D%220%22%20y1%3D%2218%22%20x2%3D%220%22%20y2%3D%2260%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23fde047%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23f59e0b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M4%2014C4%2010.6863%206.68629%208%2010%208H29L35%2015H70C73.3137%2015%2076%2017.6863%2076%2021V52C76%2055.3137%2073.3137%2058%2070%2058H10C6.68629%2058%204%2055.3137%204%2052V14Z%22%20fill%3D%22url(%23fBack)%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%2217%22%20width%3D%2260%22%20height%3D%2210%22%20rx%3D%222%22%20fill%3D%22%23fef9c3%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%2222%22%20width%3D%2272%22%20height%3D%2236%22%20rx%3D%226%22%20fill%3D%22url(%23fFront)%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%2222%22%20width%3D%2272%22%20height%3D%223%22%20fill%3D%22%23fef08a%22%20fill-opacity%3D%220.65%22%2F%3E%3C%2Fsvg%3E" alt="Save Files Folder" class="w-8 h-7 object-contain">
+                                            <div>
+                                                <h3 class="text-sm font-bold text-slate-900 leading-tight">Save Files</h3>
+                                                <p class="text-[11px] text-slate-500">Private folder for <span id="ws-folder-owner" class="font-medium text-slate-700">Vigneswaran</span></p>
+                                            </div>
+                                        </div>
+                                        <span id="ws-file-count-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">0 files</span>
+                                    </div>
+
+                                    <div id="ws-dropzone" class="border-2 border-dashed border-amber-300 hover:border-amber-500 bg-amber-50/40 hover:bg-amber-50/80 rounded-2xl p-6 text-center cursor-pointer transition-all group">
+                                        <input id="ws-file-input" type="file" multiple class="hidden">
+                                        <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%2064%22%20fill%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22fBack%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%2264%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f59e0b%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23d97706%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22fFront%22%20x1%3D%220%22%20y1%3D%2218%22%20x2%3D%220%22%20y2%3D%2260%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23fde047%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23f59e0b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M4%2014C4%2010.6863%206.68629%208%2010%208H29L35%2015H70C73.3137%2015%2076%2017.6863%2076%2021V52C76%2055.3137%2073.3137%2058%2070%2058H10C6.68629%2058%204%2055.3137%204%2052V14Z%22%20fill%3D%22url(%23fBack)%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%2217%22%20width%3D%2260%22%20height%3D%2210%22%20rx%3D%222%22%20fill%3D%22%23fef9c3%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%2222%22%20width%3D%2272%22%20height%3D%2236%22%20rx%3D%226%22%20fill%3D%22url(%23fFront)%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%2222%22%20width%3D%2272%22%20height%3D%223%22%20fill%3D%22%23fef08a%22%20fill-opacity%3D%220.65%22%2F%3E%3C%2Fsvg%3E" alt="Save Files Folder" class="w-16 h-14 mx-auto mb-2.5 object-contain group-hover:scale-105 transition-transform">
+                                        <p class="text-sm font-bold text-amber-900">Save Files</p>
+                                        <p class="text-xs text-amber-800/80 mt-0.5">Click or drag &amp; drop files here</p>
+                                        <p class="text-[11px] text-slate-500 mt-1.5">PDF, Excel, Word, Images, Audio, TXT — stored in free IndexedDB</p>
+                                    </div>
+                                </div>
+
+                                <!-- Quick Note / Memo Saver -->
+                                <form id="ws-quick-note-form" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+                                    <div class="flex items-center gap-2">
+                                        <i data-lucide="file-plus-2" class="w-4 h-4 text-brand-600"></i>
+                                        <h3 class="text-xs font-semibold text-slate-700 uppercase tracking-wide">Save Quick Note / Memo as File</h3>
+                                    </div>
+                                    <input id="ws-note-filename" type="text" required placeholder="File name (e.g., client_meeting_notes)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+                                    <textarea id="ws-note-content" rows="3" required placeholder="Type memo or note content to save directly inside Save Files..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 resize-y"></textarea>
+                                    <button type="submit" class="w-full py-2 px-4 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition-colors">
+                                        <i data-lucide="save" class="w-3.5 h-3.5"></i><span>Save to Folder</span>
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- Right: Saved Files List & Workspace Notes -->
+                            <div class="lg:col-span-7 space-y-5">
+                                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                                    <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                                        <div class="flex items-center gap-2">
+                                            <i data-lucide="folder-open" class="w-4 h-4 text-amber-600"></i>
+                                            <span class="text-sm font-semibold text-slate-800">Saved Files</span>
+                                        </div>
+                                        <div class="relative w-full sm:w-56">
+                                            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                            <input id="ws-file-search" type="text" placeholder="Search saved files..." class="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+                                        </div>
+                                    </div>
+                                    <div id="ws-files-list" class="divide-y divide-slate-100 max-h-96 overflow-y-auto"></div>
+                                </div>
+
+                                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-2.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="flex items-center gap-2">
+                                            <i data-lucide="notebook-pen" class="w-4 h-4 text-brand-600"></i>
+                                            <span class="text-sm font-semibold text-slate-800">Workspace Notes</span>
+                                        </div>
+                                        <span id="ws-notes-status" class="text-[11px] font-medium text-emerald-600">Auto-saved locally</span>
+                                    </div>
+                                    <textarea id="ws-scratchpad" rows="5" placeholder="Personal scratchpad notes for this employee workspace (auto-saved automatically)..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 resize-y"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-1 py-1.5 flex items-center justify-around z-30">
+        <button data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-brand-600">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span class="text-[10px] font-medium">Home</span>
+        </button>
+        <button data-tab="chat" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-slate-500">
+            <i data-lucide="message-square" class="w-4 h-4"></i><span class="text-[10px] font-medium">Chat</span>
+        </button>
+        <button data-tab="mom" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-slate-500">
+            <i data-lucide="file-audio" class="w-4 h-4"></i><span class="text-[10px] font-medium">MoM</span>
+        </button>
+        <button data-tab="excel" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-slate-500">
+            <i data-lucide="table-2" class="w-4 h-4"></i><span class="text-[10px] font-medium">Excel</span>
+        </button>
+        <button data-tab="email" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-slate-500">
+            <i data-lucide="mail" class="w-4 h-4"></i><span class="text-[10px] font-medium">Email</span>
+        </button>
+        <button data-tab="tasks" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-slate-500">
+            <i data-lucide="check-square" class="w-4 h-4"></i><span class="text-[10px] font-medium">Tasks</span>
+        </button>
+        <button data-tab="employees" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-slate-500">
+            <i data-lucide="users" class="w-4 h-4"></i><span class="text-[10px] font-medium">Staff</span>
+        </button>
+    </nav>
+
+    <!-- File Preview Modal -->
+    <div id="ws-preview-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <h3 id="ws-preview-title" class="text-sm font-bold text-slate-900 truncate">File Preview</h3>
+                    <p id="ws-preview-meta" class="text-[11px] text-slate-500"></p>
+                </div>
+                <button type="button" id="ws-preview-close-btn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="ws-preview-body" class="flex-1 overflow-auto p-5 bg-slate-50/60"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+            <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+            <span id="toast-message">Done!</span>
+        </div>
+    </div>
+
+    <script>
+        // --- Gemini API Configuration ---
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        async function callGeminiAPI(prompt, systemInstruction = "", inlineParts = []) {
+            const parts = [{ text: prompt }, ...inlineParts];
+            const payload = { contents: [{ parts }] };
+            if (systemInstruction) {
+                payload.systemInstruction = { parts: [{ text: systemInstruction }] };
+            }
+            let delay = 1000;
+            for (let attempt = 0; attempt < 3; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const result = await response.json();
+                    const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) throw new Error('Empty response from Gemini API');
+                    return text;
+                } catch (err) {
+                    if (attempt === 2) throw err;
+                    await new Promise(res => setTimeout(res, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        // --- Utilities ---
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2600);
+        }
+
+        function copyTextToClipboard(text, successMsg = 'Copied to clipboard!') {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch {
+                showToast('Could not copy text');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function escapeHtml(val) {
+            return String(val ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatTextToHTML(text) {
+            return escapeHtml(text)
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/\n/g, '<br>');
+        }
+
+        function formatFileSize(bytes) {
+            if (!bytes || bytes < 1024) return `${bytes || 0} B`;
+            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+            return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+        }
+
+        function blobToBase64(blob) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onloadend = () => resolve(reader.result.split(',')[1]);
+                reader.onerror = reject;
+                reader.readAsDataURL(blob);
+            });
+        }
+
+        // --- Navigation & Mobile Drawer ---
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('mobile-drawer-overlay');
+
+        function toggleDrawer(open) {
+            sidebar.classList.toggle('-translate-x-full', !open);
+            overlay.classList.toggle('hidden', !open);
+        }
+
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => toggleDrawer(true));
+        document.getElementById('close-drawer-btn').addEventListener('click', () => toggleDrawer(false));
+        overlay.addEventListener('click', () => toggleDrawer(false));
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isActive = btn.dataset.tab === tabId;
+                btn.className = isActive
+                    ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors bg-brand-50 text-brand-700'
+                    : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100';
+            });
+
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                const isActive = btn.dataset.tab === tabId;
+                btn.classList.toggle('text-brand-600', isActive);
+                btn.classList.toggle('text-slate-500', !isActive);
+            });
+
+            if (tabId === 'employees') {
+                updateStorageMeter();
+                renderEmployeesDirectory();
+            }
+            toggleDrawer(false);
+        }
+
+        document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // --- 2. AI Office Chat Logic ---
+        const chatMessages = document.getElementById('chat-messages');
+        const chatForm = document.getElementById('chat-form');
+        const chatInput = document.getElementById('chat-input');
+        const chatSendBtn = document.getElementById('chat-send-btn');
+
+        const chipPrompts = {
+            'Draft Follow-up Email': 'Draft a polite follow-up email to a client regarding an overdue quotation approval and request a quick call tomorrow.',
+            'Field Work Report': 'Create a clean Daily Sales & Field Work Report template with sections for Client Visits, Key Outcomes, Pending Follow-ups, and Next Day Plan.',
+            'HRMS Leave Policy Memo': 'Write a brief, professional HRMS office memo reminding employees about the updated leave application procedure.',
+            'Summarize Notes': 'Please summarize the following meeting notes into 3-5 clear bullet points and action items:\n[Paste notes here]'
+        };
+
+        document.querySelectorAll('.prompt-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                const label = chip.textContent.trim();
+                chatInput.value = chipPrompts[label] || label;
+                chatInput.focus();
+            });
+        });
+
+        document.getElementById('clear-chat-btn').addEventListener('click', () => {
+            chatMessages.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center shrink-0">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-slate-700 max-w-[85%] leading-relaxed">
+                        Chat cleared. How can <strong>Hive Crest AI Assistant</strong> help you today?
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        });
+
+        function appendChatMessage(role, content, isLoading = false) {
+            const wrapper = document.createElement('div');
+            wrapper.className = role === 'user' ? 'flex items-start justify-end gap-3' : 'flex items-start gap-3';
+            if (role === 'user') {
+                wrapper.innerHTML = `<div class="bg-brand-600 text-white rounded-2xl rounded-tr-sm px-4 py-3 text-sm max-w-[85%] leading-relaxed">${formatTextToHTML(content)}</div>`;
+            } else {
+                wrapper.innerHTML = `
+                    <div class="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center shrink-0">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    </div>
+                    <div class="max-w-[85%] space-y-1.5">
+                        <div class="msg-body bg-slate-50 border border-slate-200/80 rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-slate-700 leading-relaxed">
+                            ${isLoading ? '<span class="inline-flex items-center gap-2 text-slate-400"><i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Thinking...</span>' : formatTextToHTML(content)}
+                        </div>
+                        <button type="button" class="copy-reply-btn ${isLoading ? 'hidden' : 'inline-flex'} items-center gap-1 text-[11px] text-slate-400 hover:text-brand-600 transition-colors px-1">
+                            <i data-lucide="copy" class="w-3 h-3"></i><span>Copy response</span>
+                        </button>
+                    </div>
+                `;
+            }
+            chatMessages.appendChild(wrapper);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            lucide.createIcons();
+            return wrapper;
+        }
+
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const prompt = chatInput.value.trim();
+            if (!prompt) return;
+            chatInput.value = '';
+            chatSendBtn.disabled = true;
+            appendChatMessage('user', prompt);
+            const aiNode = appendChatMessage('ai', '', true);
+            try {
+                const reply = await callGeminiAPI(prompt, "You are Hive Crest AI Assistant, a concise, helpful, and professional AI office assistant.");
+                aiNode.querySelector('.msg-body').innerHTML = formatTextToHTML(reply);
+                const copyBtn = aiNode.querySelector('.copy-reply-btn');
+                copyBtn.classList.remove('hidden');
+                copyBtn.classList.add('inline-flex');
+                copyBtn.addEventListener('click', () => copyTextToClipboard(reply, 'Response copied!'));
+            } catch {
+                aiNode.querySelector('.msg-body').innerHTML = '<span class="text-rose-600">Unable to reach the AI service right now. Please try again.</span>';
+            } finally {
+                chatSendBtn.disabled = false;
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        });
+
+        // --- 3. MoM Generator Logic ---
+        let lastMomRawText = '';
+        let lastMomHtml = '';
+        let momInputMethod = 'text';
+        let selectedAudioFile = null;
+        let selectedAudioObjectUrl = null;
+
+        const momForm = document.getElementById('mom-form');
+        const momOutput = document.getElementById('mom-output');
+        const momOutputContainer = document.getElementById('mom-output-container');
+        const momPlaceholder = document.getElementById('mom-placeholder');
+        const momCopyBtn = document.getElementById('mom-copy-btn');
+        const momDownloadTxtBtn = document.getElementById('mom-download-txt-btn');
+        const momDownloadDocBtn = document.getElementById('mom-download-doc-btn');
+        const momPrintBtn = document.getElementById('mom-print-btn');
+        const momGenBtn = document.getElementById('mom-generate-btn');
+
+        document.querySelectorAll('.mom-method-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                momInputMethod = btn.dataset.method;
+                document.querySelectorAll('.mom-method-btn').forEach(b => {
+                    const active = b.dataset.method === momInputMethod;
+                    b.className = active
+                        ? 'mom-method-btn px-4 py-3 rounded-xl text-sm font-semibold bg-brand-600 text-white shadow-xs transition-all flex items-center justify-center gap-2'
+                        : 'mom-method-btn px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-all flex items-center justify-center gap-2';
+                });
+                document.querySelectorAll('.mom-input-panel').forEach(p => p.classList.add('hidden'));
+                document.getElementById(`mom-panel-${momInputMethod}`).classList.remove('hidden');
+            });
+        });
+
+        const dropzone = document.getElementById('mom-dropzone');
+        const audioFileInput = document.getElementById('mom-audio-file');
+        const audioPreviewCard = document.getElementById('mom-audio-preview-card');
+        const audioPlayer = document.getElementById('mom-audio-player');
+        const audioNameEl = document.getElementById('mom-audio-name');
+        const audioSizeEl = document.getElementById('mom-audio-size');
+        const urlFeedbackEl = document.getElementById('mom-url-feedback');
+
+        function setAudioFile(file) {
+            if (!file) return;
+            const validExts = ['.mp3', '.wav', '.m4a', '.ogg', '.webm'];
+            if (!file.type.startsWith('audio/') && !validExts.some(ext => file.name.toLowerCase().endsWith(ext))) {
+                showToast('Please select a valid audio file (.mp3, .wav, .m4a, .ogg, .webm)');
+                return;
+            }
+            if (file.size > 20 * 1024 * 1024) {
+                showToast('Audio file exceeds 20 MB limit.');
+                return;
+            }
+            selectedAudioFile = file;
+            if (selectedAudioObjectUrl) URL.revokeObjectURL(selectedAudioObjectUrl);
+            selectedAudioObjectUrl = URL.createObjectURL(file);
+            audioNameEl.textContent = file.name;
+            audioSizeEl.textContent = formatFileSize(file.size);
+            audioPlayer.src = selectedAudioObjectUrl;
+            dropzone.classList.add('hidden');
+            audioPreviewCard.classList.remove('hidden');
+        }
+
+        function clearAudioFile() {
+            selectedAudioFile = null;
+            if (selectedAudioObjectUrl) URL.revokeObjectURL(selectedAudioObjectUrl);
+            selectedAudioObjectUrl = null;
+            audioFileInput.value = '';
+            audioPlayer.src = '';
+            audioPreviewCard.classList.add('hidden');
+            dropzone.classList.remove('hidden');
+        }
+
+        dropzone.addEventListener('click', () => audioFileInput.click());
+        audioFileInput.addEventListener('change', (e) => { if (e.target.files?.[0]) setAudioFile(e.target.files[0]); });
+        dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('border-brand-500', 'bg-brand-50/50'); });
+        dropzone.addEventListener('dragleave', () => dropzone.classList.remove('border-brand-500', 'bg-brand-50/50'));
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('border-brand-500', 'bg-brand-50/50');
+            if (e.dataTransfer.files?.[0]) setAudioFile(e.dataTransfer.files[0]);
+        });
+        document.getElementById('mom-audio-remove-btn').addEventListener('click', clearAudioFile);
+
+        function getAudioMimeType(fileName, fallback) {
+            if (fallback && fallback.startsWith('audio/')) return fallback;
+            const l = (fileName || '').toLowerCase();
+            if (l.endsWith('.wav')) return 'audio/wav';
+            if (l.endsWith('.m4a')) return 'audio/mp4';
+            if (l.endsWith('.ogg')) return 'audio/ogg';
+            if (l.endsWith('.webm')) return 'audio/webm';
+            return 'audio/mp3';
+        }
+
+        function setMomExportEnabled(enabled) {
+            momCopyBtn.disabled = !enabled;
+            momDownloadTxtBtn.disabled = !enabled;
+            momDownloadDocBtn.disabled = !enabled;
+            momPrintBtn.disabled = !enabled;
+        }
+
+        function showUrlFeedback(type, htmlMessage) {
+            urlFeedbackEl.className = type === 'error'
+                ? 'rounded-xl p-3 text-xs leading-relaxed border bg-rose-50 border-rose-200 text-rose-800'
+                : 'rounded-xl p-3 text-xs leading-relaxed border bg-sky-50 border-sky-200 text-sky-800';
+            urlFeedbackEl.innerHTML = htmlMessage;
+            urlFeedbackEl.classList.remove('hidden');
+        }
+
+        momForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const title = document.getElementById('mom-title').value.trim();
+            const date = document.getElementById('mom-date').value;
+            const attendees = document.getElementById('mom-attendees').value.trim() || 'Team Members';
+            const notes = document.getElementById('mom-notes').value.trim();
+            const mediaUrl = document.getElementById('mom-url-input').value.trim();
+
+            urlFeedbackEl.classList.add('hidden');
+            let inlineParts = [];
+            let sourceSection = '';
+
+            if (momInputMethod === 'text') {
+                if (!notes) { showToast('Please paste your meeting notes or transcript.'); return; }
+                sourceSection = `Raw Notes:\n${notes}`;
+            } else if (momInputMethod === 'audio') {
+                if (!selectedAudioFile) { showToast('Please upload an audio recording first.'); return; }
+                momGenBtn.disabled = true;
+                momGenBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Reading audio...</span>';
+                lucide.createIcons();
+                try {
+                    const base64Data = await blobToBase64(selectedAudioFile);
+                    inlineParts.push({ inlineData: { mimeType: getAudioMimeType(selectedAudioFile.name, selectedAudioFile.type), data: base64Data } });
+                    sourceSection = 'Listen carefully to the attached audio recording, transcribe key points, and extract the Minutes of Meeting.';
+                } catch {
+                    showToast('Could not read the audio file.');
+                    momGenBtn.disabled = false;
+                    momGenBtn.innerHTML = '<i data-lucide="sparkles" class="w-4 h-4"></i><span>Generate MoM</span>';
+                    lucide.createIcons();
+                    return;
+                }
+            } else if (momInputMethod === 'url') {
+                if (!mediaUrl) { showToast('Please enter an audio or video URL.'); return; }
+                const isPlatform = /youtube\.com|youtu\.be|vimeo\.com|drive\.google\.com|zoom\.us|meet\.google\.com/i.test(mediaUrl);
+                momGenBtn.disabled = true;
+                momGenBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Fetching URL...</span>';
+                lucide.createIcons();
+                try {
+                    if (isPlatform) throw new Error('PLATFORM');
+                    const res = await fetch(mediaUrl);
+                    if (!res.ok) throw new Error('HTTP');
+                    const ct = res.headers.get('content-type') || '';
+                    if (!ct.startsWith('audio/') && !/\.(mp3|wav|m4a|ogg|webm)(\?|$)/i.test(mediaUrl)) throw new Error('NOT_AUDIO');
+                    const blob = await res.blob();
+                    if (blob.size > 20 * 1024 * 1024) throw new Error('LARGE');
+                    const base64Data = await blobToBase64(blob);
+                    inlineParts.push({ inlineData: { mimeType: getAudioMimeType(mediaUrl, ct.split(';')[0]), data: base64Data } });
+                    sourceSection = `Audio fetched from URL (${mediaUrl}). Listen carefully, transcribe key points, and extract the Minutes of Meeting.`;
+                    showUrlFeedback('info', 'Direct audio fetched successfully. Transcribing with Gemini...');
+                } catch (err) {
+                    let msg = 'This URL could not be fetched directly due to browser CORS or privacy restrictions. ';
+                    if (err.message === 'PLATFORM') msg = 'YouTube, Google Drive, Zoom, and Meet links cannot be fetched directly in a browser due to CORS. ';
+                    else if (err.message === 'NOT_AUDIO') msg = 'This link does not point directly to an audio file (.mp3, .wav, .m4a, .ogg, .webm). ';
+                    else if (err.message === 'LARGE') msg = 'The audio file exceeds the 20 MB browser limit. ';
+                    showUrlFeedback('error', `${msg}Please download the audio and use the <strong>Upload Audio</strong> tab, or paste a transcript in <strong>Text / Notes</strong>.`);
+                    momGenBtn.disabled = false;
+                    momGenBtn.innerHTML = '<i data-lucide="sparkles" class="w-4 h-4"></i><span>Generate MoM</span>';
+                    lucide.createIcons();
+                    return;
+                }
+            }
+
+            momGenBtn.disabled = true;
+            momGenBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>${momInputMethod === 'text' ? 'Generating MoM...' : 'Transcribing & Formatting...'}</span>`;
+            momPlaceholder.classList.add('hidden');
+            momOutput.classList.remove('hidden');
+            momOutput.innerHTML = `<div class="flex flex-col items-center justify-center py-14 text-slate-500 gap-3"><i data-lucide="loader-2" class="w-7 h-7 animate-spin text-brand-600"></i><p class="text-sm font-medium">${momInputMethod === 'text' ? 'Formatting Minutes of Meeting...' : 'Transcribing audio and generating MoM...'}</p></div>`;
+            lucide.createIcons();
+
+            const prompt = `Create a crisp, professional Minutes of Meeting (MoM) document in clean HTML (NO markdown fences, NO <html>/<body> tags, just styled inner elements with Tailwind classes).
+Include:
+1. Header with Meeting Title, Date, and Attendees
+2. Discussion Summary (bullet points)
+3. Key Decisions Made
+4. Action Items Table (Task | Owner | Deadline | Status)
+
+Meeting Title: ${title}
+Date: ${date}
+Attendees: ${attendees}
+${sourceSection}`.trim();
+
+            try {
+                const html = await callGeminiAPI(prompt, "Return clean, print-ready HTML fragments styled with Tailwind CSS for corporate Minutes of Meeting.", inlineParts);
+                const cleanHtml = html.replace(/^```html\s*/i, '').replace(/```$/i, '').trim();
+                momOutput.innerHTML = cleanHtml;
+                lastMomHtml = cleanHtml;
+                lastMomRawText = momOutput.innerText;
+                setMomExportEnabled(true);
+                showToast('MoM generated!');
+            } catch {
+                momOutput.innerHTML = '<p class="text-sm text-rose-600">Failed to generate MoM. Please try again.</p>';
+                setMomExportEnabled(false);
+            } finally {
+                momGenBtn.disabled = false;
+                momGenBtn.innerHTML = '<i data-lucide="sparkles" class="w-4 h-4"></i><span>Generate MoM</span>';
+                lucide.createIcons();
+            }
+        });
+
+        momCopyBtn.addEventListener('click', () => { if (lastMomRawText) copyTextToClipboard(lastMomRawText, 'MoM copied!'); });
+        momDownloadTxtBtn.addEventListener('click', () => {
+            if (!lastMomRawText) return;
+            const slug = (document.getElementById('mom-title').value.trim() || 'Meeting_Minutes').replace(/[^a-z0-9]+/gi, '_');
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([lastMomRawText], { type: 'text/plain;charset=utf-8' }));
+            a.download = `${slug}_MoM.txt`;
+            a.click();
+            showToast('Downloaded .txt!');
+        });
+        momDownloadDocBtn.addEventListener('click', () => {
+            if (!lastMomHtml) return;
+            const slug = (document.getElementById('mom-title').value.trim() || 'Meeting_Minutes').replace(/[^a-z0-9]+/gi, '_');
+            const doc = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${slug}</title></head><body style="font-family:Arial,sans-serif;line-height:1.5;color:#1e293b;">${lastMomHtml}</body></html>`;
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([doc], { type: 'application/msword' }));
+            a.download = `${slug}_MoM.doc`;
+            a.click();
+            showToast('Downloaded .doc!');
+        });
+        momPrintBtn.addEventListener('click', () => {
+            document.getElementById('email-output-container').classList.remove('print-active');
+            momOutputContainer.classList.add('print-active');
+            window.print();
+        });
+
+        // --- 4. Excel Works Logic (SheetJS) ---
+        let excelWorkbook = null;
+        let excelRows = [];
+        let excelActiveFileName = 'spreadsheet.xlsx';
+        let lastExcelAiText = '';
+
+        const excelDropzone = document.getElementById('excel-dropzone');
+        const excelFileInput = document.getElementById('excel-file-input');
+        const excelSheetSelectorWrap = document.getElementById('excel-sheet-selector-wrap');
+        const excelSheetSelector = document.getElementById('excel-sheet-selector');
+        const excelPasteInput = document.getElementById('excel-paste-input');
+        const excelFileMeta = document.getElementById('excel-file-meta');
+        const excelPreviewBadge = document.getElementById('excel-preview-badge');
+        const excelPreviewContainer = document.getElementById('excel-preview-container');
+        const excelCopyTableBtn = document.getElementById('excel-copy-table-btn');
+        const excelExportCsvBtn = document.getElementById('excel-export-csv-btn');
+        const excelExportXlsxBtn = document.getElementById('excel-export-xlsx-btn');
+        const excelAiOutput = document.getElementById('excel-ai-output');
+        const excelCopyAiBtn = document.getElementById('excel-copy-ai-btn');
+        const excelRunAiBtn = document.getElementById('excel-run-ai-btn');
+        const excelCustomPrompt = document.getElementById('excel-custom-prompt');
+
+        document.querySelectorAll('.excel-method-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const m = btn.dataset.excelMethod;
+                document.querySelectorAll('.excel-method-btn').forEach(b => {
+                    const active = b.dataset.excelMethod === m;
+                    b.className = active
+                        ? 'excel-method-btn px-3 py-2 rounded-lg text-xs font-medium bg-white text-slate-900 shadow-xs transition-all flex items-center justify-center gap-1.5'
+                        : 'excel-method-btn px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-1.5';
+                });
+                document.querySelectorAll('.excel-input-panel').forEach(p => p.classList.add('hidden'));
+                document.getElementById(`excel-panel-${m}`).classList.remove('hidden');
+            });
+        });
+
+        function renderExcelPreview() {
+            const hasRows = excelRows && excelRows.length > 0;
+            excelCopyTableBtn.disabled = !hasRows;
+            excelExportCsvBtn.disabled = !hasRows;
+            excelExportXlsxBtn.disabled = !hasRows;
+            if (!hasRows) {
+                excelFileMeta.classList.add('hidden');
+                excelPreviewBadge.classList.add('hidden');
+                excelSheetSelectorWrap.classList.add('hidden');
+                excelPreviewContainer.innerHTML = `<div class="py-12 px-4 text-center text-slate-400"><i data-lucide="file-spreadsheet" class="w-9 h-9 mx-auto mb-2 opacity-50"></i><p class="text-sm font-medium text-slate-500">No spreadsheet loaded yet</p><p class="text-xs mt-0.5">Upload an Excel/CSV file, paste CSV, or load sample sales data.</p></div>`;
+                lucide.createIcons();
+                return;
+            }
+            const dataRows = Math.max(0, excelRows.length - 1);
+            const cols = Math.max(...excelRows.map(r => r.length));
+            const dims = `${dataRows} rows × ${cols} cols`;
+            document.getElementById('excel-active-name').textContent = excelActiveFileName;
+            document.getElementById('excel-active-dims').textContent = dims;
+            excelPreviewBadge.textContent = dims;
+            excelFileMeta.classList.remove('hidden');
+            excelPreviewBadge.classList.remove('hidden');
+
+            const headers = excelRows[0];
+            let html = `<table class="w-full text-xs text-left border-collapse"><thead class="bg-slate-50 sticky top-0 z-10 border-b border-slate-200"><tr><th class="px-3 py-2 text-slate-400 border-r border-slate-200 text-center w-10">#</th>`;
+            for (let c = 0; c < cols; c++) html += `<th class="px-3 py-2 font-semibold text-slate-700 whitespace-nowrap border-r border-slate-200 last:border-r-0">${escapeHtml(headers[c] ?? `Col ${c + 1}`)}</th>`;
+            html += `</tr></thead><tbody class="divide-y divide-slate-100">`;
+            excelRows.slice(1, 101).forEach((row, i) => {
+                html += `<tr class="hover:bg-slate-50/80"><td class="px-3 py-2 text-slate-400 border-r border-slate-100 text-center">${i + 1}</td>`;
+                for (let c = 0; c < cols; c++) html += `<td class="px-3 py-2 text-slate-700 whitespace-nowrap border-r border-slate-100 last:border-r-0">${escapeHtml(row[c] ?? '')}</td>`;
+                html += `</tr>`;
+            });
+            excelPreviewContainer.innerHTML = html + `</tbody></table>`;
+        }
+
+        function loadWorksheet(name) {
+            if (!excelWorkbook?.Sheets[name]) return;
+            excelRows = XLSX.utils.sheet_to_json(excelWorkbook.Sheets[name], { header: 1, defval: '' }).filter(r => r.some(c => String(c).trim() !== ''));
+            renderExcelPreview();
+        }
+
+        function handleExcelFile(file) {
+            if (!file || typeof XLSX === 'undefined') return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    excelWorkbook = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+                    excelActiveFileName = file.name;
+                    if (excelWorkbook.SheetNames.length > 1) {
+                        excelSheetSelector.innerHTML = excelWorkbook.SheetNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+                        excelSheetSelectorWrap.classList.remove('hidden');
+                    } else excelSheetSelectorWrap.classList.add('hidden');
+                    loadWorksheet(excelWorkbook.SheetNames[0]);
+                    showToast(`Loaded ${file.name}`);
+                } catch { showToast('Could not parse this spreadsheet file.'); }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        excelDropzone.addEventListener('click', () => excelFileInput.click());
+        excelFileInput.addEventListener('change', (e) => { if (e.target.files?.[0]) handleExcelFile(e.target.files[0]); });
+        excelDropzone.addEventListener('dragover', (e) => { e.preventDefault(); excelDropzone.classList.add('border-emerald-500', 'bg-emerald-50/50'); });
+        excelDropzone.addEventListener('dragleave', () => excelDropzone.classList.remove('border-emerald-500', 'bg-emerald-50/50'));
+        excelDropzone.addEventListener('drop', (e) => { e.preventDefault(); excelDropzone.classList.remove('border-emerald-500', 'bg-emerald-50/50'); if (e.dataTransfer.files?.[0]) handleExcelFile(e.dataTransfer.files[0]); });
+        excelSheetSelector.addEventListener('change', (e) => loadWorksheet(e.target.value));
+
+        document.getElementById('excel-parse-paste-btn').addEventListener('click', () => {
+            const raw = excelPasteInput.value.trim();
+            if (!raw) { showToast('Paste CSV or tab-separated data first.'); return; }
+            const lines = raw.split(/\r?\n/).filter(l => l.trim() !== '');
+            const delim = lines[0].includes('\t') ? '\t' : ',';
+            excelRows = lines.map(l => l.split(delim).map(c => c.trim().replace(/^"|"$/g, '')));
+            excelWorkbook = null;
+            excelActiveFileName = 'pasted_data.xlsx';
+            excelSheetSelectorWrap.classList.add('hidden');
+            renderExcelPreview();
+            showToast('Pasted data loaded!');
+        });
+
+        document.getElementById('excel-load-sample-btn').addEventListener('click', () => {
+            excelRows = [
+                ['Outlet Code', 'Outlet Name', 'Region', 'Executive', 'Sales (INR)', 'Target (INR)', 'Status'],
+                ['OUT-101', 'Sri Murugan Stores', 'Salem', 'Vigneswaran', 45000, 40000, 'Achieved'],
+                ['OUT-102', 'Lakshmi Supermart', 'Salem', 'Nandhini', 32000, 45000, 'Pending'],
+                ['OUT-103', 'Annai Traders', 'Erode', 'Eswar', 58000, 50000, 'Achieved'],
+                ['OUT-104', 'Kaveri Wholesale', 'Namakkal', 'Vigneswaran', 27500, 35000, 'Pending'],
+                ['OUT-105', 'Sri Murugan Stores', 'Salem', 'Vigneswaran', 45000, 40000, 'Achieved'],
+                ['OUT-106', 'Balaji Provision', 'Erode', 'Nandhini', 61000, 55000, 'Achieved']
+            ];
+            excelWorkbook = null;
+            excelActiveFileName = 'sample_sales_data.xlsx';
+            excelSheetSelectorWrap.classList.add('hidden');
+            renderExcelPreview();
+            showToast('Sample sales data loaded!');
+        });
+
+        document.getElementById('excel-clear-btn').addEventListener('click', () => {
+            excelWorkbook = null; excelRows = []; excelFileInput.value = ''; excelPasteInput.value = '';
+            renderExcelPreview();
+            showToast('Sheet cleared');
+        });
+        excelCopyTableBtn.addEventListener('click', () => copyTextToClipboard(excelRows.map(r => r.join('\t')).join('\n'), 'Table copied for Excel!'));
+        excelExportCsvBtn.addEventListener('click', () => {
+            const ws = XLSX.utils.aoa_to_sheet(excelRows);
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([XLSX.utils.sheet_to_csv(ws)], { type: 'text/csv;charset=utf-8;' }));
+            a.download = `${excelActiveFileName.replace(/\.(xlsx|xls|csv)$/i, '')}_export.csv`;
+            a.click();
+            showToast('Exported CSV!');
+        });
+        excelExportXlsxBtn.addEventListener('click', () => {
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(excelRows), 'Sheet1');
+            XLSX.writeFile(wb, `${excelActiveFileName.replace(/\.(xlsx|xls|csv)$/i, '')}_export.xlsx`);
+            showToast('Exported Excel (.xlsx)!');
+        });
+
+        async function runExcelAI(instruction) {
+            if (!instruction.trim()) { showToast('Enter an instruction or pick a quick action.'); return; }
+            excelRunAiBtn.disabled = true;
+            excelRunAiBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Analyzing...</span>';
+            excelAiOutput.innerHTML = `<div class="flex flex-col items-center justify-center py-10 text-slate-500 gap-2"><i data-lucide="loader-2" class="w-6 h-6 animate-spin text-brand-600"></i><p class="text-xs font-medium">Running AI Excel Assistant...</p></div>`;
+            lucide.createIcons();
+
+            const csvSample = excelRows.length ? excelRows.slice(0, 60).map(r => r.join(',')).join('\n') : 'No spreadsheet loaded yet.';
+            const prompt = `You are an expert Excel & Data Analysis assistant.
+User Request: ${instruction}
+Spreadsheet Data (CSV):
+${csvSample}
+Return clean HTML (NO markdown fences, NO <html>/<body> tags) with Tailwind CSS classes. Wrap formulas in <pre class="bg-slate-900 text-emerald-300 text-xs p-3 rounded-xl overflow-x-auto font-mono">...</pre>.`;
+
+            try {
+                const raw = await callGeminiAPI(prompt, "Return only clean HTML fragments styled with Tailwind CSS.");
+                excelAiOutput.innerHTML = raw.replace(/^```html\s*/i, '').replace(/```$/i, '').trim();
+                lastExcelAiText = excelAiOutput.innerText;
+                excelCopyAiBtn.disabled = false;
+                showToast('AI Excel result ready!');
+            } catch {
+                excelAiOutput.innerHTML = '<p class="text-sm text-rose-600">Could not complete the request. Please try again.</p>';
+            } finally {
+                excelRunAiBtn.disabled = false;
+                excelRunAiBtn.innerHTML = '<i data-lucide="sparkles" class="w-4 h-4"></i><span>Run AI Excel Assistant</span>';
+                lucide.createIcons();
+            }
+        }
+
+        document.querySelectorAll('.excel-action-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const action = btn.dataset.excelAction;
+                const custom = excelCustomPrompt.value.trim();
+                runExcelAI(custom ? `${action}: ${custom}` : action);
+            });
+        });
+        document.getElementById('excel-ai-form').addEventListener('submit', (e) => { e.preventDefault(); runExcelAI(excelCustomPrompt.value); });
+        excelCopyAiBtn.addEventListener('click', () => { if (lastExcelAiText) copyTextToClipboard(lastExcelAiText, 'AI output copied!'); });
+
+        // --- 5. Email & Memo Drafter Logic ---
+        let selectedTone = 'Formal';
+        document.querySelectorAll('.tone-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedTone = btn.dataset.tone;
+                document.querySelectorAll('.tone-btn').forEach(b => {
+                    const active = b.dataset.tone === selectedTone;
+                    b.className = active
+                        ? 'tone-btn px-3 py-2 rounded-xl text-xs font-medium border border-brand-500 bg-brand-50 text-brand-700 transition-colors'
+                        : 'tone-btn px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-colors';
+                });
+            });
+        });
+
+        const emailOutput = document.getElementById('email-output');
+        const emailCopyBtn = document.getElementById('email-copy-btn');
+        const emailPrintBtn = document.getElementById('email-print-btn');
+        const emailGenBtn = document.getElementById('email-generate-btn');
+
+        document.getElementById('email-clear-btn').addEventListener('click', () => {
+            document.getElementById('email-recipient').value = '';
+            document.getElementById('email-subject').value = '';
+            document.getElementById('email-points').value = '';
+            emailOutput.value = '';
+            emailCopyBtn.disabled = true;
+            emailPrintBtn.disabled = true;
+        });
+
+        document.getElementById('email-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const recipient = document.getElementById('email-recipient').value.trim();
+            const subject = document.getElementById('email-subject').value.trim();
+            const points = document.getElementById('email-points').value.trim();
+            emailGenBtn.disabled = true;
+            emailGenBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Drafting...</span>';
+            lucide.createIcons();
+            emailOutput.value = 'Generating your email/memo...';
+
+            try {
+                const draft = await callGeminiAPI(
+                    `Draft a ${selectedTone} email or office memo.\nRecipient: ${recipient}\n${subject ? `Subject: ${subject}\n` : ''}Key Points:\n${points}\nInclude Subject line, greeting, concise body, and sign-off.`,
+                    "You are an expert corporate communications assistant. Return only the ready-to-send email/memo."
+                );
+                emailOutput.value = draft.trim();
+                emailCopyBtn.disabled = false;
+                emailPrintBtn.disabled = false;
+                showToast('Draft generated!');
+            } catch {
+                emailOutput.value = 'Error generating draft. Please try again.';
+            } finally {
+                emailGenBtn.disabled = false;
+                emailGenBtn.innerHTML = '<i data-lucide="sparkles" class="w-4 h-4"></i><span>Generate Draft</span>';
+                lucide.createIcons();
+            }
+        });
+        emailCopyBtn.addEventListener('click', () => { if (emailOutput.value.trim()) copyTextToClipboard(emailOutput.value, 'Email draft copied!'); });
+        emailPrintBtn.addEventListener('click', () => {
+            momOutputContainer.classList.remove('print-active');
+            document.getElementById('email-output-container').classList.add('print-active');
+            window.print();
+        });
+
+        // --- 6. Tasks & Follow-ups (localStorage) ---
+        const DEFAULT_TASKS = [
+            { id: 1, title: 'Follow up with Rajesh Enterprises on Q4 quotation', priority: 'High', dueDate: new Date().toISOString().split('T')[0], completed: false },
+            { id: 2, title: 'Compile daily field sales BEAT report for manager', priority: 'Medium', dueDate: new Date().toISOString().split('T')[0], completed: false },
+            { id: 3, title: 'Send updated HRMS attendance sheet to admin', priority: 'Low', dueDate: new Date().toISOString().split('T')[0], completed: true }
+        ];
+        let tasks = JSON.parse(localStorage.getItem('hivecrest_tasks') || 'null') || DEFAULT_TASKS;
+        let currentFilter = 'all';
+
+        const priorityBadge = {
+            High: 'bg-rose-50 text-rose-700 border-rose-200',
+            Medium: 'bg-amber-50 text-amber-700 border-amber-200',
+            Low: 'bg-slate-100 text-slate-600 border-slate-200'
+        };
+
+        function saveTasks() { localStorage.setItem('hivecrest_tasks', JSON.stringify(tasks)); }
+
+        function renderTasks() {
+            const filtered = tasks.filter(t => currentFilter === 'pending' ? !t.completed : currentFilter === 'completed' ? t.completed : true);
+            document.getElementById('task-count-label').textContent = `Showing ${filtered.length} task${filtered.length === 1 ? '' : 's'}`;
+            const listEl = document.getElementById('task-list');
+            listEl.innerHTML = filtered.length === 0
+                ? '<div class="p-8 text-center text-sm text-slate-400">No tasks in this view.</div>'
+                : filtered.map(t => `
+                    <div class="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors">
+                        <div class="flex items-center gap-3 min-w-0 flex-1">
+                            <button onclick="toggleTask(${t.id})" class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${t.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 hover:border-brand-500'}">
+                                ${t.completed ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                            </button>
+                            <div class="min-w-0">
+                                <p class="text-sm truncate ${t.completed ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(t.title)}</p>
+                                ${t.dueDate ? `<p class="text-[11px] text-slate-400">Due: ${escapeHtml(t.dueDate)}</p>` : ''}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${priorityBadge[t.priority]}">${t.priority}</span>
+                            <button onclick="deleteTask(${t.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors" aria-label="Delete task">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            lucide.createIcons();
+        }
+
+        function toggleTask(id) { tasks = tasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t); saveTasks(); renderTasks(); }
+        function deleteTask(id) { tasks = tasks.filter(t => t.id !== id); saveTasks(); renderTasks(); showToast('Task removed'); }
+
+        document.getElementById('task-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = document.getElementById('task-title-input').value.trim();
+            if (!title) return;
+            tasks.unshift({ id: Date.now(), title, priority: document.getElementById('task-priority-input').value, dueDate: document.getElementById('task-due-input').value, completed: false });
+            document.getElementById('task-title-input').value = '';
+            saveTasks();
+            renderTasks();
+            showToast('Task added!');
+        });
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentFilter = btn.dataset.filter;
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    const active = b.dataset.filter === currentFilter;
+                    b.className = active
+                        ? 'filter-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-900 shadow-xs transition-all'
+                        : 'filter-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all';
+                });
+                renderTasks();
+            });
+        });
+
+        // --- 7. Employees Workspaces (IndexedDB Free Large-Capacity Web Storage) ---
+        const FOLDER_ICON_URI = "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%2064%22%20fill%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22fBack%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%2264%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f59e0b%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23d97706%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22fFront%22%20x1%3D%220%22%20y1%3D%2218%22%20x2%3D%220%22%20y2%3D%2260%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23fde047%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23f59e0b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M4%2014C4%2010.6863%206.68629%208%2010%208H29L35%2015H70C73.3137%2015%2076%2017.6863%2076%2021V52C76%2055.3137%2073.3137%2058%2070%2058H10C6.68629%2058%204%2055.3137%204%2052V14Z%22%20fill%3D%22url(%23fBack)%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%2217%22%20width%3D%2260%22%20height%3D%2210%22%20rx%3D%222%22%20fill%3D%22%23fef9c3%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%2222%22%20width%3D%2272%22%20height%3D%2236%22%20rx%3D%226%22%20fill%3D%22url(%23fFront)%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%2222%22%20width%3D%2272%22%20height%3D%223%22%20fill%3D%22%23fef08a%22%20fill-opacity%3D%220.65%22%2F%3E%3C%2Fsvg%3E";
+
+        const EMPLOYEES = [
+            { id: 'vigneswaran', name: 'Vigneswaran', initials: 'V', role: 'Employee Workspace', color: 'bg-indigo-600' },
+            { id: 'nandhini', name: 'Nandhini', initials: 'N', role: 'Employee Workspace', color: 'bg-emerald-600' },
+            { id: 'eswar', name: 'Eswar', initials: 'E', role: 'Employee Workspace', color: 'bg-sky-600' },
+            { id: 'guest_user', name: 'Guest User', initials: 'G', role: 'Guest Workspace', color: 'bg-slate-600' }
+        ];
+
+        const IDB_NAME = 'HiveCrestWorkspaceDB';
+        const IDB_VERSION = 1;
+        let idbPromise = null;
+        let activeEmployeeId = null;
+        let wsNotesSaveTimer = null;
+
+        function openWorkspaceDB() {
+            if (idbPromise) return idbPromise;
+            idbPromise = new Promise((resolve, reject) => {
+                const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains('files')) {
+                        const store = db.createObjectStore('files', { keyPath: 'id' });
+                        store.createIndex('empId', 'empId', { unique: false });
+                    }
+                    if (!db.objectStoreNames.contains('notes')) {
+                        db.createObjectStore('notes', { keyPath: 'empId' });
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+            return idbPromise;
+        }
+
+        async function dbGetFilesByEmployee(empId) {
+            const db = await openWorkspaceDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction('files', 'readonly');
+                const idx = tx.objectStore('files').index('empId');
+                const req = idx.getAll(empId);
+                req.onsuccess = () => resolve((req.result || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)));
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function dbGetAllFiles() {
+            const db = await openWorkspaceDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction('files', 'readonly');
+                const req = tx.objectStore('files').getAll();
+                req.onsuccess = () => resolve(req.result || []);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function dbPutFile(record) {
+            const db = await openWorkspaceDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction('files', 'readwrite');
+                tx.objectStore('files').put(record);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+
+        async function dbDeleteFile(id) {
+            const db = await openWorkspaceDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction('files', 'readwrite');
+                tx.objectStore('files').delete(id);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+
+        async function dbGetFileById(id) {
+            const db = await openWorkspaceDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction('files', 'readonly');
+                const req = tx.objectStore('files').get(id);
+                req.onsuccess = () => resolve(req.result || null);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function dbGetNote(empId) {
+            const db = await openWorkspaceDB();
+            return new Promise((resolve) => {
+                const tx = db.transaction('notes', 'readonly');
+                const req = tx.objectStore('notes').get(empId);
+                req.onsuccess = () => resolve(req.result?.text || '');
+                req.onerror = () => resolve('');
+            });
+        }
+
+        async function dbPutNote(empId, text) {
+            const db = await openWorkspaceDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction('notes', 'readwrite');
+                tx.objectStore('notes').put({ empId, text, updatedAt: Date.now() });
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+
+        async function dbGetAllNotes() {
+            const db = await openWorkspaceDB();
+            return new Promise((resolve) => {
+                const tx = db.transaction('notes', 'readonly');
+                const req = tx.objectStore('notes').getAll();
+                req.onsuccess = () => resolve(req.result || []);
+                req.onerror = () => resolve([]);
+            });
+        }
+
+        async function updateStorageMeter() {
+            const textEl = document.getElementById('storage-usage-text');
+            const barEl = document.getElementById('storage-usage-bar');
+            if (!textEl || !barEl) return;
+            try {
+                if (navigator.storage && navigator.storage.estimate) {
+                    const est = await navigator.storage.estimate();
+                    const usage = est.usage || 0;
+                    const quota = est.quota || 1;
+                    const pct = Math.max(2, Math.min(100, (usage / quota) * 100));
+                    textEl.textContent = `${formatFileSize(usage)} used of ${formatFileSize(quota)} free`;
+                    barEl.style.width = `${pct.toFixed(1)}%`;
+                } else {
+                    const all = await dbGetAllFiles();
+                    const total = all.reduce((s, f) => s + (f.size || 0), 0);
+                    textEl.textContent = `${formatFileSize(total)} stored locally`;
+                    barEl.style.width = '5%';
+                }
+            } catch {
+                textEl.textContent = 'IndexedDB Active';
+            }
+        }
+
+        async function renderEmployeesDirectory() {
+            const grid = document.getElementById('employees-directory-grid');
+            if (!grid) return;
+            const counts = {};
+            try {
+                const all = await dbGetAllFiles();
+                all.forEach(f => { counts[f.empId] = (counts[f.empId] || 0) + 1; });
+            } catch {}
+            grid.innerHTML = EMPLOYEES.map(emp => `
+                <button type="button" onclick="openEmployeeWorkspace('${emp.id}')" class="text-left group bg-white p-5 rounded-2xl border border-slate-200 hover:border-amber-400 hover:shadow-md transition-all flex flex-col gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl ${emp.color} text-white font-bold text-base flex items-center justify-center shadow-sm shrink-0">${emp.initials}</div>
+                        <div class="min-w-0">
+                            <h3 class="font-bold text-slate-900 text-sm truncate">${escapeHtml(emp.name)}</h3>
+                            <p class="text-[11px] text-slate-500 truncate">${escapeHtml(emp.role)}</p>
+                        </div>
+                    </div>
+                    <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <img src="${FOLDER_ICON_URI}" alt="Save Files Folder" class="w-9 h-7 object-contain group-hover:scale-105 transition-transform shrink-0">
+                            <span class="text-xs font-semibold text-amber-900 truncate">Save Files</span>
+                        </div>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white text-amber-800 border border-amber-200 shrink-0">${counts[emp.id] || 0}</span>
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        async function openEmployeeWorkspace(empId) {
+            const emp = EMPLOYEES.find(e => e.id === empId);
+            if (!emp) return;
+            activeEmployeeId = empId;
+            document.getElementById('employees-directory-view').classList.add('hidden');
+            document.getElementById('employee-workspace-view').classList.remove('hidden');
+
+            const avatar = document.getElementById('ws-avatar');
+            avatar.className = `w-11 h-11 rounded-xl ${emp.color} flex items-center justify-center text-white font-bold text-base shadow-sm shrink-0`;
+            avatar.textContent = emp.initials;
+            document.getElementById('ws-breadcrumb-name').textContent = emp.name;
+            document.getElementById('ws-title').textContent = emp.name;
+            document.getElementById('ws-role-badge').textContent = emp.role;
+            document.getElementById('ws-folder-owner').textContent = emp.name;
+            document.getElementById('ws-file-search').value = '';
+            document.getElementById('ws-scratchpad').value = await dbGetNote(empId);
+            document.getElementById('ws-notes-status').textContent = 'Auto-saved locally';
+            await renderWorkspaceFiles();
+            lucide.createIcons();
+        }
+
+        function closeEmployeeWorkspace() {
+            activeEmployeeId = null;
+            document.getElementById('employee-workspace-view').classList.add('hidden');
+            document.getElementById('employees-directory-view').classList.remove('hidden');
+            updateStorageMeter();
+            renderEmployeesDirectory();
+        }
+
+        document.getElementById('back-to-employees-btn').addEventListener('click', closeEmployeeWorkspace);
+        document.getElementById('breadcrumb-employees-btn').addEventListener('click', closeEmployeeWorkspace);
+        document.getElementById('ws-back-text-btn').addEventListener('click', closeEmployeeWorkspace);
+
+        async function renderWorkspaceFiles() {
+            if (!activeEmployeeId) return;
+            const allFiles = await dbGetFilesByEmployee(activeEmployeeId);
+            const query = (document.getElementById('ws-file-search').value || '').trim().toLowerCase();
+            const filtered = query ? allFiles.filter(f => f.name.toLowerCase().includes(query) || (f.type || '').toLowerCase().includes(query)) : allFiles;
+            document.getElementById('ws-file-count-badge').textContent = `${allFiles.length} file${allFiles.length === 1 ? '' : 's'}`;
+
+            const listEl = document.getElementById('ws-files-list');
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="p-10 text-center text-slate-400">
+                    <img src="${FOLDER_ICON_URI}" alt="Save Files Folder" class="w-12 h-10 mx-auto mb-2 opacity-60 object-contain">
+                    <p class="text-sm font-medium text-slate-500">${query ? 'No matching files found' : 'Save Files folder is empty'}</p>
+                    <p class="text-xs mt-0.5">${query ? 'Try a different search term.' : 'Upload a file or save a quick note into this workspace.'}</p>
+                </div>`;
+                return;
+            }
+            listEl.innerHTML = filtered.map(f => `
+                <div class="px-4 sm:px-5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors">
+                    <div class="flex items-center gap-3 min-w-0 flex-1">
+                        <div class="w-9 h-9 rounded-lg bg-amber-50 border border-amber-200/70 text-amber-700 flex items-center justify-center shrink-0">
+                            <i data-lucide="${f.type && f.type.startsWith('image/') ? 'image' : f.type && f.type.startsWith('audio/') ? 'file-audio' : 'file-text'}" class="w-4 h-4"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-sm font-medium text-slate-800 truncate">${escapeHtml(f.name)}</p>
+                            <p class="text-[11px] text-slate-400 truncate">${escapeHtml(f.sizeLabel || formatFileSize(f.size))} • Saved ${escapeHtml(f.savedAt || '')}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="previewWorkspaceFile('${f.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-brand-600 hover:bg-brand-50 transition-colors" title="Preview"><i data-lucide="eye" class="w-4 h-4"></i></button>
+                        <button type="button" onclick="downloadWorkspaceFile('${f.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 transition-colors" title="Download"><i data-lucide="download" class="w-4 h-4"></i></button>
+                        <button type="button" onclick="deleteWorkspaceFile('${f.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        document.getElementById('ws-file-search').addEventListener('input', renderWorkspaceFiles);
+
+        async function handleWorkspaceFileUpload(fileList) {
+            if (!activeEmployeeId || !fileList?.length) return;
+            const empId = activeEmployeeId;
+            for (const file of Array.from(fileList)) {
+                try {
+                    const dataUrl = await new Promise((res, rej) => {
+                        const r = new FileReader();
+                        r.onload = () => res(r.result);
+                        r.onerror = rej;
+                        r.readAsDataURL(file);
+                    });
+                    await dbPutFile({
+                        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                        empId,
+                        name: file.name,
+                        type: file.type || 'application/octet-stream',
+                        size: file.size,
+                        sizeLabel: formatFileSize(file.size),
+                        savedAt: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
+                        createdAt: Date.now(),
+                        dataUrl
+                    });
+                    showToast(`Saved ${file.name} to IndexedDB!`);
+                } catch {
+                    showToast(`Could not save ${file.name}.`);
+                }
+            }
+            await renderWorkspaceFiles();
+            updateStorageMeter();
+        }
+
+        const wsDropzone = document.getElementById('ws-dropzone');
+        const wsFileInput = document.getElementById('ws-file-input');
+        wsDropzone.addEventListener('click', () => wsFileInput.click());
+        wsFileInput.addEventListener('change', (e) => { handleWorkspaceFileUpload(e.target.files); wsFileInput.value = ''; });
+        wsDropzone.addEventListener('dragover', (e) => { e.preventDefault(); wsDropzone.classList.add('border-amber-500', 'bg-amber-100/60'); });
+        wsDropzone.addEventListener('dragleave', () => wsDropzone.classList.remove('border-amber-500', 'bg-amber-100/60'));
+        wsDropzone.addEventListener('drop', (e) => { e.preventDefault(); wsDropzone.classList.remove('border-amber-500', 'bg-amber-100/60'); handleWorkspaceFileUpload(e.dataTransfer.files); });
+
+        document.getElementById('ws-quick-note-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!activeEmployeeId) return;
+            let rawName = document.getElementById('ws-note-filename').value.trim();
+            const content = document.getElementById('ws-note-content').value;
+            if (!rawName || !content) return;
+            if (!/\.[a-z0-9]+$/i.test(rawName)) rawName += '.txt';
+            const size = new Blob([content]).size;
+            await dbPutFile({
+                id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                empId: activeEmployeeId,
+                name: rawName,
+                type: 'text/plain',
+                size,
+                sizeLabel: formatFileSize(size),
+                savedAt: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
+                createdAt: Date.now(),
+                dataUrl: 'data:text/plain;charset=utf-8,' + encodeURIComponent(content),
+                textContent: content
+            });
+            document.getElementById('ws-note-filename').value = '';
+            document.getElementById('ws-note-content').value = '';
+            await renderWorkspaceFiles();
+            updateStorageMeter();
+            showToast(`Saved ${rawName}!`);
+        });
+
+        async function downloadWorkspaceFile(fileId) {
+            const f = await dbGetFileById(fileId);
+            if (!f) return;
+            const a = document.createElement('a');
+            a.href = f.dataUrl;
+            a.download = f.name;
+            a.click();
+            showToast(`Downloading ${f.name}`);
+        }
+
+        async function deleteWorkspaceFile(fileId) {
+            await dbDeleteFile(fileId);
+            await renderWorkspaceFiles();
+            updateStorageMeter();
+            showToast('File deleted from folder');
+        }
+
+        async function previewWorkspaceFile(fileId) {
+            const f = await dbGetFileById(fileId);
+            if (!f) return;
+            document.getElementById('ws-preview-title').textContent = f.name;
+            document.getElementById('ws-preview-meta').textContent = `${f.type || 'file'} • ${f.sizeLabel || ''} • Saved ${f.savedAt || ''}`;
+            const body = document.getElementById('ws-preview-body');
+            if (f.type && f.type.startsWith('image/')) {
+                body.innerHTML = `<img src="${f.dataUrl}" alt="${escapeHtml(f.name)}" class="max-w-full max-h-[60vh] mx-auto rounded-xl shadow-xs">`;
+            } else if (f.textContent !== undefined) {
+                body.innerHTML = `<pre class="text-xs text-slate-800 whitespace-pre-wrap font-mono bg-white p-4 rounded-xl border border-slate-200">${escapeHtml(f.textContent)}</pre>`;
+            } else if (f.type && (f.type.startsWith('text/') || /\.(txt|csv|json|md)$/i.test(f.name))) {
+                const decoded = f.dataUrl.includes(';base64,') ? atob(f.dataUrl.split(',')[1]) : decodeURIComponent(f.dataUrl.split(',')[1] || '');
+                body.innerHTML = `<pre class="text-xs text-slate-800 whitespace-pre-wrap font-mono bg-white p-4 rounded-xl border border-slate-200">${escapeHtml(decoded)}</pre>`;
+            } else if (f.type && f.type.startsWith('audio/')) {
+                body.innerHTML = `<audio controls src="${f.dataUrl}" class="w-full my-8"></audio>`;
+            } else {
+                body.innerHTML = `<div class="py-10 text-center text-slate-500 space-y-3"><i data-lucide="file" class="w-10 h-10 mx-auto opacity-50"></i><p class="text-sm font-medium">Preview is not available for this file type.</p><button type="button" onclick="downloadWorkspaceFile('${f.id}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700"><i data-lucide="download" class="w-3.5 h-3.5"></i><span>Download File</span></button></div>`;
+            }
+            document.getElementById('ws-preview-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        document.getElementById('ws-preview-close-btn').addEventListener('click', () => document.getElementById('ws-preview-modal').classList.add('hidden'));
+        document.getElementById('ws-preview-modal').addEventListener('click', (e) => { if (e.target.id === 'ws-preview-modal') e.target.classList.add('hidden'); });
+
+        document.getElementById('ws-scratchpad').addEventListener('input', (e) => {
+            if (!activeEmployeeId) return;
+            const status = document.getElementById('ws-notes-status');
+            status.textContent = 'Saving...';
+            clearTimeout(wsNotesSaveTimer);
+            const empId = activeEmployeeId;
+            wsNotesSaveTimer = setTimeout(async () => {
+                await dbPutNote(empId, e.target.value);
+                status.textContent = 'Auto-saved locally';
+            }, 300);
+        });
+
+        // Backup & Restore (.json)
+        document.getElementById('export-backup-btn').addEventListener('click', async () => {
+            const files = await dbGetAllFiles();
+            const notes = await dbGetAllNotes();
+            const backup = { app: 'Hive Crest AI Assistant', exportedAt: new Date().toISOString(), files, notes };
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([JSON.stringify(backup)], { type: 'application/json' }));
+            a.download = `HiveCrest_Workspaces_Backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            showToast('Backup exported!');
+        });
+
+        const importBackupInput = document.getElementById('import-backup-input');
+        document.getElementById('import-backup-btn').addEventListener('click', () => importBackupInput.click());
+        importBackupInput.addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (ev) => {
+                try {
+                    const data = JSON.parse(ev.target.result);
+                    if (Array.isArray(data.files)) {
+                        for (const f of data.files) await dbPutFile(f);
+                    }
+                    if (Array.isArray(data.notes)) {
+                        for (const n of data.notes) await dbPutNote(n.empId, n.text || '');
+                    }
+                    await renderEmployeesDirectory();
+                    await updateStorageMeter();
+                    showToast('Backup restored successfully!');
+                } catch {
+                    showToast('Invalid backup JSON file.');
+                }
+            };
+            reader.readAsText(file);
+            importBackupInput.value = '';
+        });
+
+        // --- App Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            const today = new Date();
+            document.getElementById('current-date-label').textContent = today.toLocaleDateString('en-IN', {
+                weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+            });
+            const todayIso = today.toISOString().split('T')[0];
+            document.getElementById('mom-date').value = todayIso;
+            document.getElementById('task-due-input').value = todayIso;
+            renderTasks();
+            renderEmployeesDirectory();
+            updateStorageMeter();
+        });
+    </script>
+</body>
+</html>
