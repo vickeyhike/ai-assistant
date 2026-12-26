@@ -4,132 +4,347 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hive Crest AI Assistant</title>
-  <script src="https://jsdelivr.net"></script>
   <style>
     :root {
       --indigo-dark: #1e1b4b;
-      --indigo: #4338ca;
-      --indigo-light: #eef2ff;
-      --gold: #f59e0b;
-      --gold-light: #fef3c7;
-      --bg: #f8fafc;
-      --card: #ffffff;
+      --indigo: #312e81;
+      --indigo-bright: #4338ca;
+      --amber: #f59e0b;
+      --amber-light: #fef3c7;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
-      --groq: #f97316;
+      --groq: #ea580c;
       --gemini: #7c3aed;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
 
-    /* Sidebar */
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+
     aside {
-      width: 260px; background: linear-gradient(180deg, var(--indigo-dark) 0%, #2e2875 100%);
-      color: #fff; display: flex; flex-direction: column; padding: 1.25rem; flex-shrink: 0;
+      width: 260px;
+      background: linear-gradient(180deg, var(--indigo-dark) 0%, #272363 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      padding: 1.25rem;
+      flex-shrink: 0;
     }
-    .brand { display: flex; align-items: center; gap: 0.75rem; padding-bottom: 1.25rem; border-bottom: 1px solid rgba(255,255,255,0.12); margin-bottom: 1rem; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 1rem;
+    }
+
+    .logo-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1e1b4b, #4338ca);
+      border: 2px solid var(--amber);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
     .brand h1 { font-size: 1.15rem; font-weight: 800; line-height: 1.1; }
-    .brand span { font-size: 0.75rem; color: #c7d2fe; }
+    .brand span { font-size: 0.78rem; color: #c7d2fe; font-weight: 500; }
+
     nav { display: flex; flex-direction: column; gap: 0.35rem; flex: 1; }
+
     .nav-btn {
-      background: transparent; border: none; color: #e0e7ff; text-align: left; padding: 0.7rem 0.9rem;
-      border-radius: 8px; cursor: pointer; font-size: 0.9rem; font-weight: 500; display: flex; justify-content: space-between; align-items: center;
+      background: transparent;
+      color: #e0e7ff;
+      border: none;
+      text-align: left;
+      padding: 0.7rem 0.9rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s;
     }
-    .nav-btn:hover { background: rgba(255,255,255,0.1); }
-    .nav-btn.active { background: var(--gold); color: var(--indigo-dark); font-weight: 700; }
-    .pill { background: rgba(255,255,255,0.18); padding: 2px 7px; border-radius: 99px; font-size: 0.72rem; }
-    .nav-btn.active .pill { background: rgba(30,27,75,0.18); }
 
-    /* Main Layout */
-    main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+    .nav-btn.active { background: var(--indigo-bright); color: #fff; font-weight: 600; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
+
+    .nav-pill {
+      font-size: 0.68rem;
+      background: rgba(245, 158, 11, 0.25);
+      color: #fde68a;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .main-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
     header {
-      background: var(--card); border-bottom: 1px solid var(--border); padding: 0.9rem 1.5rem;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
     }
-    .status-bar { display: flex; align-items: center; gap: 0.6rem; font-size: 0.85rem; }
+
+    .status-bar { display: flex; align-items: center; gap: 0.6rem; font-size: 0.85rem; color: var(--muted); }
     .dot { width: 9px; height: 9px; border-radius: 50%; background: #10b981; }
+
+    main {
+      padding: 1.5rem;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
     .btn {
-      background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 0.5rem 0.9rem;
-      border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: 0.15s;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.95rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.15s;
+      text-decoration: none;
+      display: inline-block;
     }
-    .btn:hover { background: #f1f5f9; }
-    .btn-primary { background: var(--indigo); color: #fff; border-color: var(--indigo); }
-    .btn-primary:hover { background: #3730a3; }
-    .btn-gold { background: var(--gold); color: var(--indigo-dark); border-color: var(--gold); }
+    .btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .btn.primary { background: var(--indigo-bright); color: #fff; border-color: var(--indigo-bright); }
+    .btn.primary:hover { background: var(--indigo); }
+    .btn.amber { background: var(--amber); color: #1e1b4b; border-color: var(--amber); }
+    .btn.amber:hover { background: #d97706; color: #fff; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    .container { padding: 1.5rem; max-width: 1150px; width: 100%; margin: 0 auto; flex: 1; }
-    .section { display: none; }
-    .section.active { display: block; }
+    input[type="text"], input[type="password"], input[type="date"], input[type="url"], select, textarea {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--indigo-bright); }
 
-    /* Cards & Grids */
+    label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 0.35rem; }
+
     .hero {
-      background: linear-gradient(135deg, var(--indigo-dark), var(--indigo)); color: #fff;
-      padding: 1.75rem; border-radius: 14px; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+      background: linear-gradient(135deg, var(--indigo-dark), var(--indigo-bright));
+      color: #fff;
+      padding: 1.75rem;
+      border-radius: 14px;
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
     }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1rem; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; }
-    .module-card { cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
-    .module-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15,23,42,0.06); border-color: var(--indigo); }
-    .module-card h4 { margin: 0.5rem 0 0.35rem; font-size: 1.05rem; }
-    .module-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.45; }
-    .tag { display: inline-block; background: var(--indigo-light); color: var(--indigo); font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
+    .hero h2 { font-size: 1.45rem; margin-bottom: 0.3rem; }
+    .hero p { color: #e0e7ff; font-size: 0.92rem; }
+    .hero-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
 
-    /* Forms & Inputs */
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin-bottom: 0.75rem; }
-    label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 0.3rem; }
-    input, textarea, select {
-      width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--border); border-radius: 8px;
-      font-size: 0.9rem; background: #fff; color: var(--text); outline: none;
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
     }
-    input:focus, textarea:focus, select:focus { border-color: var(--indigo); }
 
-    /* Chat */
-    .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.85rem; }
-    .chip { background: var(--indigo-light); color: var(--indigo); border: 1px solid #c7d2fe; padding: 0.35rem 0.7rem; border-radius: 99px; font-size: 0.8rem; cursor: pointer; font-weight: 600; }
-    .chat-box { height: 380px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; padding: 1rem; background: #f8fafc; display: flex; flex-direction: column; gap: 0.85rem; margin-bottom: 0.85rem; }
-    .msg { max-width: 82%; padding: 0.75rem 1rem; border-radius: 10px; font-size: 0.9rem; line-height: 1.5; }
-    .msg.user { align-self: flex-end; background: var(--indigo); color: #fff; }
-    .msg.assistant { align-self: flex-start; background: #fff; border: 1px solid var(--border); }
-    .provider-badge { display: inline-block; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; margin-bottom: 4px; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .module-card {
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .module-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(30, 27, 75, 0.08); border-color: #c7d2fe; }
+    .module-card h4 { font-size: 1.05rem; color: var(--indigo-dark); }
+    .module-card p { font-size: 0.86rem; color: var(--muted); line-height: 1.45; }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e0e7ff;
+      color: var(--indigo-bright);
+      align-self: flex-start;
+    }
+    .tag.gold { background: var(--amber-light); color: #b45309; }
+
+    .provider-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
     .provider-badge.groq { background: #ffedd5; color: var(--groq); }
     .provider-badge.gemini { background: #ede9fe; color: var(--gemini); }
+    .provider-badge.system { background: #e2e8f0; color: #334155; }
 
-    /* Output Box */
-    .output-area {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 1rem;
-      min-height: 180px; white-space: pre-wrap; font-size: 0.9rem; line-height: 1.55; margin-top: 0.75rem;
+    .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+    .chip {
+      background: #eef2ff;
+      color: var(--indigo-bright);
+      border: 1px solid #c7d2fe;
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.65rem; align-items: center; }
+    .chip:hover { background: #e0e7ff; }
 
-    /* Tabs */
-    .tabs { display: flex; gap: 0.4rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
-    .tab-btn { background: transparent; border: none; padding: 0.45rem 0.85rem; border-radius: 6px; cursor: pointer; font-weight: 600; color: var(--muted); }
-    .tab-btn.active { background: var(--indigo-light); color: var(--indigo); }
+    .chat-box {
+      height: 390px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      margin-bottom: 0.85rem;
+    }
 
-    /* Table */
-    .table-wrap { overflow-x: auto; max-height: 240px; border: 1px solid var(--border); border-radius: 8px; margin-top: 0.5rem; }
+    .msg {
+      max-width: 82%;
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .msg.user { align-self: flex-end; background: var(--indigo-bright); color: #fff; }
+    .msg.assistant { align-self: flex-start; background: #fff; border: 1px solid var(--border); }
+
+    .output-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      min-height: 240px;
+      max-height: 460px;
+      overflow-y: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab-btn.active { background: #eef2ff; color: var(--indigo-bright); }
+
+    .table-wrap { overflow-x: auto; max-height: 280px; border: 1px solid var(--border); border-radius: 8px; margin-top: 0.75rem; }
     table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
     th, td { border: 1px solid var(--border); padding: 0.45rem 0.65rem; text-align: left; }
-    th { background: #f1f5f9; position: sticky; top: 0; }
+    th { background: #f1f5f9; font-weight: 700; position: sticky; top: 0; }
 
-    /* Tasks */
-    .task-item { display: flex; justify-content: space-between; align-items: center; padding: 0.65rem 0.85rem; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.5rem; background: #fff; }
-    .task-item.done span { text-decoration: line-through; color: var(--muted); }
+    .task-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 0.5rem;
+      background: #fff;
+      gap: 0.5rem;
+    }
+    .task-item.done span.task-title { text-decoration: line-through; color: var(--muted); }
 
-    /* Modal */
-    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.65); display: none; justify-content: center; align-items: center; z-index: 999; padding: 1rem; }
-    .modal-bg.open { display: flex; }
-    .modal-card { background: #fff; border-radius: 14px; padding: 1.5rem; width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 0.85rem; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      padding: 1rem;
+    }
+    .modal-backdrop.active { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 1.5rem;
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .form-row { margin-bottom: 0.85rem; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 
     @media (max-width: 820px) {
       body { flex-direction: column; }
       aside { width: 100%; }
-      nav { flex-direction: row; flex-wrap: wrap; }
-    }
-    @media print {
-      aside, header, .no-print { display: none !important; }
-      .output-area { border: none; padding: 0; }
+      nav { flex-direction: row; overflow-x: auto; }
+      .nav-btn { white-space: nowrap; }
     }
   </style>
 </head>
@@ -137,42 +352,866 @@
 
   <aside>
     <div class="brand">
-      <svg width="42" height="42" viewBox="0 0 64 64" fill="none">
-        <defs>
-          <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#4338ca"/>
-          </linearGradient>
-          <linearGradient id="gold" x1="12" y1="10" x2="52" y2="54" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#fcd34d"/><stop offset="100%" stop-color="#f59e0b"/>
-          </linearGradient>
-        </defs>
-        <rect width="64" height="64" rx="16" fill="url(#bg)"/>
-        <path d="M32 10L51 21V43L32 54L13 43V21L32 10Z" stroke="url(#gold)" stroke-width="3" fill="rgba(245,158,11,0.12)"/>
-        <text x="32" y="37" text-anchor="middle" font-size="17" font-weight="800" fill="#ffffff">HC</text>
-      </svg>
+      <div class="logo-box">HC</div>
       <div>
         <h1>Hive Crest</h1>
         <span>AI Assistant</span>
       </div>
     </div>
-    <nav id="sidebar-nav">
-      <button class="nav-btn active" data-sec="dashboard">Dashboard</button>
-      <button class="nav-btn" data-sec="chat">AI Office Chat</button>
-      <button class="nav-btn" data-sec="mom">MoM Generator <span class="pill">Audio</span></button>
-      <button class="nav-btn" data-sec="excel">Excel Works</button>
-      <button class="nav-btn" data-sec="email">Email &amp; Memo Drafter</button>
-      <button class="nav-btn" data-sec="tasks">Tasks &amp; Follow-ups</button>
-      <button class="nav-btn" data-sec="employees">Employees <span class="pill">4</span></button>
+    <nav>
+      <button class="nav-btn active" onclick="switchView('dashboard', this)">Dashboard</button>
+      <button class="nav-btn" onclick="switchView('chat', this)">AI Office Chat</button>
+      <button class="nav-btn" onclick="switchView('mom', this)">MoM Generator <span class="nav-pill">Audio</span></button>
+      <button class="nav-btn" onclick="switchView('excel', this)">Excel Works</button>
+      <button class="nav-btn" onclick="switchView('email', this)">Email &amp; Memo Drafter</button>
+      <button class="nav-btn" onclick="switchView('tasks', this)">Tasks &amp; Follow-ups</button>
+      <button class="nav-btn" onclick="switchView('employees', this)">Employees <span class="nav-pill">4</span></button>
     </nav>
   </aside>
 
-  <main>
+  <div class="main-wrap">
     <header>
       <div class="status-bar">
         <span class="dot"></span>
-        <strong>Hive Crest Ready</strong>
-        <span style="color:var(--muted)">— Groq Primary + Gemini AI Fallback &amp; IndexedDB Storage</span>
+        <span><strong>Hive Crest Ready</strong> &mdash; Groq Primary + Gemini AI Fallback &amp; IndexedDB Storage</span>
+      </div>
+      <button class="btn primary" onclick="openSettings()">&#9881; API Keys &amp; Models</button>
+    </header>
+
+    <main>
+      <!-- DASHBOARD -->
+      <section id="view-dashboard" class="view active">
+        <div class="hero">
+          <div>
+            <h2>Hive Crest AI Assistant</h2>
+            <p>Your daily office command center for chat, meeting minutes, spreadsheets, emails, and staff workspaces.</p>
+          </div>
+          <div class="hero-actions">
+            <button class="btn amber" onclick="switchView('mom')">New Audio MoM</button>
+            <button class="btn" onclick="switchView('chat')">Ask AI Assistant</button>
+          </div>
+        </div>
+
+        <h3 style="margin-bottom:0.85rem; color:var(--indigo-dark);">Quick Launch Modules</h3>
+        <div class="grid-3">
+          <div class="card module-card" onclick="switchView('chat')">
+            <span class="tag">Chat</span>
+            <div>
+              <h4>AI Office Chat</h4>
+              <p>Draft field reports, HRMS memos, summaries, and polite replies with one-click prompts.</p>
+            </div>
+          </div>
+          <div class="card module-card" onclick="switchView('mom')">
+            <span class="tag gold">Audio &amp; URL</span>
+            <div>
+              <h4>MoM Generator</h4>
+              <p>Generate Minutes of Meeting from text notes, uploaded audio files, or direct URLs.</p>
+            </div>
+          </div>
+          <div class="card module-card" onclick="switchView('excel')">
+            <span class="tag">Spreadsheets</span>
+            <div>
+              <h4>Excel Works</h4>
+              <p>Load CSV or Excel sheets, generate formulas, clean data, summarize, and export CSV files.</p>
+            </div>
+          </div>
+          <div class="card module-card" onclick="switchView('email')">
+            <span class="tag">Drafting</span>
+            <div>
+              <h4>Email &amp; Memo Drafter</h4>
+              <p>Compose formal, polite, urgent, or follow-up emails and memos with instant copy and print.</p>
+            </div>
+          </div>
+          <div class="card module-card" onclick="switchView('tasks')">
+            <span class="tag">Planner</span>
+            <div>
+              <h4>Tasks &amp; Follow-ups</h4>
+              <p>Track priorities, due dates, and daily deliverables saved automatically in your browser.</p>
+            </div>
+          </div>
+          <div class="card module-card" onclick="switchView('employees')">
+            <span class="tag gold">4 Workspaces</span>
+            <div>
+              <h4>Employees</h4>
+              <p>Separate workspaces &amp; Save Files folders for Vigneswaran, Nandhini, Eswar, and Guest User.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI OFFICE CHAT -->
+      <section id="view-chat" class="view">
+        <div class="card">
+          <div class="flex-between" style="margin-bottom:0.75rem;">
+            <h3>AI Office Chat</h3>
+            <button class="btn" onclick="clearChat()">Clear Chat</button>
+          </div>
+          <div class="chips">
+            <button class="chip" onclick="useChip('Draft a polite follow-up email regarding the pending project approval.')">Draft Follow-up Email</button>
+            <button class="chip" onclick="useChip('Write a structured daily Field Work Report with Site Visits, Key Findings, and Next Steps.')">Field Work Report</button>
+            <button class="chip" onclick="useChip('Draft an internal HRMS Leave Policy Memo reminding staff to submit leave requests 3 days in advance.')">HRMS Leave Policy Memo</button>
+            <button class="chip" onclick="useChip('Summarize the following notes into 5 clear bullet points:
+')">Summarize Notes</button>
+          </div>
+          <div id="chat-box" class="chat-box"></div>
+          <div style="display:flex; gap:0.6rem;">
+            <textarea id="chat-input" rows="2" placeholder="Ask anything, polish text, or draft office documents... (Enter to send)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
+            <button id="chat-send-btn" class="btn primary" onclick="sendChat()">Send</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- MOM GENERATOR -->
+      <section id="view-mom" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-bottom:0.5rem;">Minutes of Meeting (MoM) Generator</h3>
+            <div class="tabs">
+              <button class="tab-btn active" onclick="setMomMode('text', this)">Text / Notes</button>
+              <button class="tab-btn" onclick="setMomMode('audio', this)">Upload Audio</button>
+              <button class="tab-btn" onclick="setMomMode('url', this)">Audio / Video URL</button>
+            </div>
+
+            <div class="form-row">
+              <label>Meeting Title</label>
+              <input type="text" id="mom-title" placeholder="e.g., Weekly Operations Sync" />
+            </div>
+            <div class="grid-2" style="gap:0.75rem; margin-bottom:0.85rem;">
+              <div>
+                <label>Date</label>
+                <input type="date" id="mom-date" />
+              </div>
+              <div>
+                <label>Attendees</label>
+                <input type="text" id="mom-attendees" placeholder="Vigneswaran, Nandhini, Eswar" />
+              </div>
+            </div>
+
+            <div id="mom-panel-text" class="form-row">
+              <label>Raw Notes / Transcript</label>
+              <textarea id="mom-notes" rows="6" placeholder="Paste raw meeting discussion points here..."></textarea>
+            </div>
+
+            <div id="mom-panel-audio" class="form-row" style="display:none;">
+              <label>Upload Audio Recording (MP3, WAV, M4A, OGG, WEBM up to 20 MB)</label>
+              <input type="file" id="mom-audio-file" accept="audio/*" />
+              <p style="font-size:0.78rem; color:var(--muted); margin-top:0.35rem;">Audio files are processed directly using your configured Google Gemini key.</p>
+            </div>
+
+            <div id="mom-panel-url" class="form-row" style="display:none;">
+              <label>Direct Audio / Video URL</label>
+              <input type="url" id="mom-audio-url" placeholder="https://example.com/meeting.mp3" />
+              <p style="font-size:0.78rem; color:var(--muted); margin-top:0.35rem;">Paste a public link or transcript reference URL.</p>
+            </div>
+
+            <button id="mom-btn" class="btn primary" style="width:100%;" onclick="generateMom()">Generate MoM</button>
+          </div>
+
+          <div class="card">
+            <div class="flex-between" style="margin-bottom:0.65rem;">
+              <h3>Formatted Document</h3>
+              <div style="display:flex; gap:0.4rem;">
+                <button class="btn" onclick="copyEl('mom-output')">Copy</button>
+                <button class="btn" onclick="downloadText('mom-output', 'Meeting_Minutes.txt')">.txt</button>
+                <button class="btn" onclick="window.print()">Print / PDF</button>
+              </div>
+            </div>
+            <div id="mom-badge"></div>
+            <div id="mom-output" class="output-box">Your formatted MoM will appear here (Executive Summary, Key Decisions, and Action Items).</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXCEL WORKS -->
+      <section id="view-excel" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <div class="flex-between" style="margin-bottom:0.75rem;">
+              <h3>Excel &amp; CSV Workspace</h3>
+              <button class="btn amber" onclick="loadSampleSheet()">Load Sample Sales Data</button>
+            </div>
+
+            <div class="form-row">
+              <label>Upload .csv File</label>
+              <input type="file" id="csv-file-input" accept=".csv,.txt" onchange="handleCsvUpload(event)" />
+            </div>
+
+            <div class="form-row">
+              <label>Or Paste CSV / Tabular Data</label>
+              <textarea id="csv-paste" rows="4" placeholder="Region,Product,Units,Price&#10;South,Laptop,12,1200"></textarea>
+              <div style="display:flex; gap:0.5rem; margin-top:0.5rem;">
+                <button class="btn" onclick="loadPastedCsv()">Load Pasted Data</button>
+                <button class="btn" onclick="exportCurrentCsv()">Export .csv</button>
+              </div>
+            </div>
+
+            <p id="sheet-meta" style="font-size:0.82rem; color:var(--muted); font-weight:600;">No spreadsheet loaded yet.</p>
+            <div id="sheet-preview" class="table-wrap"></div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-bottom:0.75rem;">AI Excel Actions</h3>
+            <div class="form-row">
+              <label>Select Action</label>
+              <select id="excel-action">
+                <option value="Generate Formula">Generate Formula</option>
+                <option value="Clean & Format Data">Clean &amp; Format Data</option>
+                <option value="Summarize / Analyze Sheet">Summarize / Analyze Sheet</option>
+                <option value="Find Duplicates & Errors">Find Duplicates &amp; Errors</option>
+                <option value="Create Report Table">Create Report Table</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Custom Instruction</label>
+              <input type="text" id="excel-prompt" placeholder="e.g., Write an XLOOKUP or SUMIFS formula for total sales by region" />
+            </div>
+            <button id="excel-btn" class="btn primary" style="width:100%; margin-bottom:1rem;" onclick="runExcelAI()">Run AI Excel Assistant</button>
+
+            <div class="flex-between" style="margin-bottom:0.5rem;">
+              <strong>AI Output &amp; Formulas</strong>
+              <button class="btn" onclick="copyEl('excel-output')">Copy Output</button>
+            </div>
+            <div id="excel-badge"></div>
+            <div id="excel-output" class="output-box">Select an action or type a custom Excel instruction.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EMAIL & MEMO DRAFTER -->
+      <section id="view-email" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-bottom:0.75rem;">Email &amp; Memo Drafter</h3>
+            <div class="form-row">
+              <label>Tone</label>
+              <select id="email-tone">
+                <option value="Formal">Formal</option>
+                <option value="Polite">Polite</option>
+                <option value="Urgent">Urgent</option>
+                <option value="Follow-up">Follow-up</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Recipient</label>
+              <input type="text" id="email-to" placeholder="e.g., Operations Manager / All Staff" />
+            </div>
+            <div class="form-row">
+              <label>Subject</label>
+              <input type="text" id="email-subject" placeholder="e.g., Monthly Inventory Audit Schedule" />
+            </div>
+            <div class="form-row">
+              <label>Key Points</label>
+              <textarea id="email-points" rows="5" placeholder="- Audit starts Monday at 10 AM&#10;- Department heads must submit stock sheets by Friday"></textarea>
+            </div>
+            <div style="display:flex; gap:0.5rem;">
+              <button id="email-btn" class="btn primary" style="flex:1;" onclick="draftEmail()">Generate Draft</button>
+              <button class="btn" onclick="document.getElementById('email-points').value='';document.getElementById('email-output').textContent='';">Clear</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="flex-between" style="margin-bottom:0.65rem;">
+              <h3>Generated Draft</h3>
+              <div style="display:flex; gap:0.4rem;">
+                <button class="btn" onclick="copyEl('email-output')">Copy</button>
+                <button class="btn" onclick="window.print()">Print</button>
+              </div>
+            </div>
+            <div id="email-badge"></div>
+            <div id="email-output" class="output-box">Your polished email or memo draft will appear here.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TASKS & FOLLOW-UPS -->
+      <section id="view-tasks" class="view">
+        <div class="card">
+          <h3 style="margin-bottom:0.75rem;">Tasks &amp; Follow-ups</h3>
+          <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-bottom:1rem;">
+            <input type="text" id="task-text" style="flex:2; min-width:220px;" placeholder="Enter task or follow-up item..." onkeydown="if(event.key==='Enter')addTask()" />
+            <select id="task-prio" style="width:130px;">
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+            <input type="date" id="task-due" style="width:160px;" />
+            <button class="btn primary" onclick="addTask()">Add</button>
+          </div>
+          <div id="task-list"></div>
+        </div>
+      </section>
+
+      <!-- EMPLOYEES -->
+      <section id="view-employees" class="view">
+        <div id="emp-grid-wrap">
+          <div class="flex-between" style="margin-bottom:1rem;">
+            <div>
+              <h3>Employees</h3>
+              <p style="font-size:0.86rem; color:var(--muted);">Select a person to open their isolated workspace and Save Files folder (IndexedDB).</p>
+            </div>
+          </div>
+          <div id="emp-cards" class="grid-2"></div>
+        </div>
+
+        <div id="emp-detail-wrap" style="display:none;">
+          <div class="card">
+            <div class="flex-between" style="margin-bottom:1rem;">
+              <h3 id="emp-title">Employee Workspace</h3>
+              <button class="btn" onclick="closeEmp()">&larr; Back to Employees</button>
+            </div>
+            <div class="grid-2">
+              <div>
+                <h4 style="margin-bottom:0.5rem;">Save Files (Private IndexedDB Folder)</h4>
+                <input type="file" id="emp-file-input" onchange="saveEmpFile(event)" style="margin-bottom:0.85rem;" />
+                <div id="emp-files-list"></div>
+              </div>
+              <div>
+                <h4 style="margin-bottom:0.5rem;">Workspace Notes (Auto-saved locally)</h4>
+                <textarea id="emp-notes" rows="10" placeholder="Write private workspace notes, reminders, or quick memos..." oninput="saveEmpNotes()"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3>&#9881; API Keys &amp; Models</h3>
+      <div>
+        <label>Groq API Key (Primary - Fast)</label>
+        <input type="password" id="cfg-groq-key" placeholder="gsk_..." />
       </div>
       <div>
-        <button class="btn btn-primary" onclick="openSettings()">⚙️ API Keys &amp; Models</button>
+        <label>Groq Model ID</label>
+        <input type="text" id="cfg-groq-model" placeholder="llama-3.1-8b-instant" />
       </div>
+      <div>
+        <label>Google Gemini API Key (Fallback &amp; Audio)</label>
+        <input type="password" id="cfg-gemini-key" placeholder="AIzaSy..." />
+      </div>
+      <div>
+        <label>Gemini Model ID</label>
+        <input type="text" id="cfg-gemini-model" placeholder="gemini-3.5-flash-lite" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:0.5rem;">
+        <button class="btn" onclick="closeSettings()">Cancel</button>
+        <button class="btn primary" onclick="saveSettings()">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- CONFIG & SHARED AI ENGINE ---
+    function getConfig() {
+      return JSON.parse(localStorage.getItem('hc_ai_config')) || {
+        groqKey: '',
+        groqModel: 'llama-3.1-8b-instant',
+        geminiKey: '',
+        geminiModel: 'gemini-3.5-flash-lite'
+      };
+    }
+
+    function openSettings() {
+      const c = getConfig();
+      document.getElementById('cfg-groq-key').value = c.groqKey || '';
+      document.getElementById('cfg-groq-model').value = c.groqModel || 'llama-3.1-8b-instant';
+      document.getElementById('cfg-gemini-key').value = c.geminiKey || '';
+      document.getElementById('cfg-gemini-model').value = c.geminiModel || 'gemini-3.5-flash-lite';
+      document.getElementById('settings-modal').classList.add('active');
+    }
+
+    function closeSettings() {
+      document.getElementById('settings-modal').classList.remove('active');
+    }
+
+    function saveSettings() {
+      const cfg = {
+        groqKey: document.getElementById('cfg-groq-key').value.trim(),
+        groqModel: document.getElementById('cfg-groq-model').value.trim() || 'llama-3.1-8b-instant',
+        geminiKey: document.getElementById('cfg-gemini-key').value.trim(),
+        geminiModel: document.getElementById('cfg-gemini-model').value.trim() || 'gemini-3.5-flash-lite'
+      };
+      localStorage.setItem('hc_ai_config', JSON.stringify(cfg));
+      closeSettings();
+    }
+
+    async function askHiveCrestAI(systemPrompt, messagesOrText, audioObj = null) {
+      const cfg = getConfig();
+      if (!cfg.groqKey && !cfg.geminiKey) {
+        openSettings();
+        throw new Error('Please enter at least one API key in API Keys & Models.');
+      }
+
+      const msgArray = Array.isArray(messagesOrText)
+        ? messagesOrText
+        : [{ role: 'user', content: messagesOrText }];
+
+      // 1. Primary: Groq (text requests)
+      if (cfg.groqKey && !audioObj) {
+        try {
+          const groqUrl = 'https://' + 'api.groq.com/openai/v1/chat/completions';
+          const res = await fetch(groqUrl, {
+            method: 'POST',
+            headers: {
+              'Authorization': 'Bearer ' + cfg.groqKey,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              model: cfg.groqModel || 'llama-3.1-8b-instant',
+              messages: [{ role: 'system', content: systemPrompt }, ...msgArray],
+              temperature: 0.6
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            return { text: data.choices[0].message.content, provider: 'Groq' };
+          }
+        } catch (e) {
+          console.warn('Groq failed, falling back to Gemini:', e);
+        }
+      }
+
+      // 2. Fallback: Google Gemini
+      if (cfg.geminiKey) {
+        const contents = msgArray.map(m => ({
+          role: m.role === 'assistant' ? 'model' : 'user',
+          parts: [{ text: m.content }]
+        }));
+
+        if (audioObj) {
+          contents[contents.length - 1].parts.push({
+            inlineData: { mimeType: audioObj.mimeType, data: audioObj.base64 }
+          });
+        }
+
+        const model = cfg.geminiModel || 'gemini-3.5-flash-lite';
+        const gemUrl = 'https://' + 'generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + cfg.geminiKey;
+        const res = await fetch(gemUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: contents
+          })
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.error?.message || 'Gemini HTTP ' + res.status);
+        }
+        const data = await res.json();
+        return { text: data.candidates[0].content.parts[0].text, provider: 'Gemini' };
+      }
+
+      throw new Error('Groq failed and no Gemini fallback key is configured.');
+    }
+
+    function setBadge(elId, provider) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.innerHTML = provider
+        ? '<span class="provider-badge ' + provider.toLowerCase() + '">' + provider + '</span>'
+        : '';
+    }
+
+    // --- NAVIGATION ---
+    function switchView(id, btnEl) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + id).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) {
+        btnEl.classList.add('active');
+      } else {
+        const match = Array.from(document.querySelectorAll('.nav-btn')).find(b => (b.getAttribute('onclick') || '').includes("'" + id + "'"));
+        if (match) match.classList.add('active');
+      }
+    }
+
+    // --- OFFICE CHAT ---
+    let chatHistory = JSON.parse(localStorage.getItem('hc_chat')) || [];
+
+    function renderChat() {
+      const box = document.getElementById('chat-box');
+      box.innerHTML = '';
+      if (!chatHistory.length) {
+        box.innerHTML = '<div class="msg assistant"><span class="provider-badge system">System</span><div>Hello! I am your <strong>Hive Crest AI Assistant</strong>. Click a prompt chip above or type your office request below.</div></div>';
+        return;
+      }
+      chatHistory.forEach(m => {
+        const div = document.createElement('div');
+        div.className = 'msg ' + m.role;
+        const badge = m.provider ? '<span class="provider-badge ' + m.provider.toLowerCase() + '">' + m.provider + '</span>' : '';
+        div.innerHTML = badge + '<div>' + escapeHtml(m.content).replace(/\n/g, '<br>') + '</div>';
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function useChip(text) {
+      const inp = document.getElementById('chat-input');
+      inp.value = text;
+      inp.focus();
+    }
+
+    async function sendChat() {
+      const inp = document.getElementById('chat-input');
+      const btn = document.getElementById('chat-send-btn');
+      const text = inp.value.trim();
+      if (!text) return;
+
+      inp.value = '';
+      chatHistory.push({ role: 'user', content: text });
+      renderChat();
+      btn.disabled = true;
+
+      try {
+        const res = await askHiveCrestAI('You are an efficient corporate office assistant for Hive Crest.', chatHistory.slice(-12));
+        chatHistory.push({ role: 'assistant', content: res.text, provider: res.provider });
+      } catch (err) {
+        chatHistory.push({ role: 'assistant', content: 'Error: ' + err.message, provider: 'System' });
+      }
+      localStorage.setItem('hc_chat', JSON.stringify(chatHistory.slice(-30)));
+      renderChat();
+      btn.disabled = false;
+    }
+
+    function clearChat() {
+      chatHistory = [];
+      localStorage.removeItem('hc_chat');
+      renderChat();
+    }
+
+    // --- MOM GENERATOR ---
+    let momMode = 'text';
+    function setMomMode(mode, btn) {
+      momMode = mode;
+      document.querySelectorAll('#view-mom .tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      ['text', 'audio', 'url'].forEach(m => {
+        document.getElementById('mom-panel-' + m).style.display = m === mode ? 'block' : 'none';
+      });
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function generateMom() {
+      const btn = document.getElementById('mom-btn');
+      const out = document.getElementById('mom-output');
+      const title = document.getElementById('mom-title').value || 'Team Meeting';
+      const date = document.getElementById('mom-date').value || new Date().toISOString().slice(0, 10);
+      const attendees = document.getElementById('mom-attendees').value || 'Team';
+
+      btn.disabled = true;
+      out.textContent = 'Generating structured Minutes of Meeting...';
+      setBadge('mom-badge', '');
+
+      try {
+        let prompt = 'Meeting Title: ' + title + '\nDate: ' + date + '\nAttendees: ' + attendees + '\nCreate formal Minutes of Meeting with: 1. Executive Summary, 2. Key Decisions, 3. Action Items (Task, Owner, Deadline).';
+        let audioObj = null;
+
+        if (momMode === 'text') {
+          const notes = document.getElementById('mom-notes').value.trim();
+          if (!notes) throw new Error('Please paste meeting notes first.');
+          prompt += '\n\nRaw Notes:\n' + notes;
+        } else if (momMode === 'audio') {
+          const file = document.getElementById('mom-audio-file').files[0];
+          if (!file) throw new Error('Please choose an audio file.');
+          if (file.size > 20 * 1024 * 1024) throw new Error('Audio file exceeds 20 MB limit.');
+          const b64 = await fileToBase64(file);
+          audioObj = { mimeType: file.type || 'audio/mp3', base64: b64 };
+          prompt += '\n\nTranscribe and summarize the attached meeting audio recording.';
+        } else {
+          const url = document.getElementById('mom-audio-url').value.trim();
+          if (!url) throw new Error('Please enter an audio link.');
+          prompt += '\n\nAudio Link Reference: ' + url;
+        }
+
+        const res = await askHiveCrestAI('You are an executive secretary generating clean Minutes of Meeting.', prompt, audioObj);
+        setBadge('mom-badge', res.provider);
+        out.textContent = res.text;
+      } catch (err) {
+        out.textContent = 'Error: ' + err.message;
+      }
+      btn.disabled = false;
+    }
+
+    // --- EXCEL WORKS ---
+    let currentSheetRows = [];
+
+    function renderSheetTable(rows) {
+      currentSheetRows = rows;
+      const meta = document.getElementById('sheet-meta');
+      const wrap = document.getElementById('sheet-preview');
+      if (!rows.length) {
+        meta.textContent = 'No spreadsheet loaded yet.';
+        wrap.innerHTML = '';
+        return;
+      }
+      meta.textContent = 'Spreadsheet Preview: ' + rows.length + ' rows x ' + rows[0].length + ' cols';
+      let html = '<table><thead><tr>' + rows[0].map(h => '<th>' + escapeHtml(String(h)) + '</th>').join('') + '</tr></thead><tbody>';
+      rows.slice(1, 26).forEach(r => {
+        html += '<tr>' + r.map(c => '<td>' + escapeHtml(String(c == null ? '' : c)) + '</td>').join('') + '</tr>';
+      });
+      html += '</tbody></table>';
+      wrap.innerHTML = html;
+    }
+
+    function loadSampleSheet() {
+      renderSheetTable([
+        ['Region', 'Product', 'Units', 'UnitPrice', 'Status'],
+        ['South', 'Laptop Pro', 14, 1200, 'Delivered'],
+        ['North', 'Desk Monitor', 28, 310, 'Pending'],
+        ['West', 'Dock Station', 45, 140, 'Delivered'],
+        ['East', 'Laptop Pro', 9, 1200, 'Delivered']
+      ]);
+    }
+
+    function handleCsvUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        const text = evt.target.result;
+        const rows = text.trim().split(/\r?\n/).map(line => line.split(','));
+        renderSheetTable(rows);
+      };
+      reader.readAsText(file);
+    }
+
+    function loadPastedCsv() {
+      const raw = document.getElementById('csv-paste').value.trim();
+      if (!raw) return;
+      const rows = raw.split(/\r?\n/).map(line => line.split(','));
+      renderSheetTable(rows);
+    }
+
+    function exportCurrentCsv() {
+      if (!currentSheetRows.length) {
+        alert('No spreadsheet data to export.');
+        return;
+      }
+      const csv = currentSheetRows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'hive_crest_sheet.csv';
+      a.click();
+    }
+
+    async function runExcelAI() {
+      const btn = document.getElementById('excel-btn');
+      const out = document.getElementById('excel-output');
+      const action = document.getElementById('excel-action').value;
+      const custom = document.getElementById('excel-prompt').value.trim();
+
+      btn.disabled = true;
+      out.textContent = 'Analyzing spreadsheet...';
+      setBadge('excel-badge', '');
+
+      try {
+        const previewCsv = currentSheetRows.slice(0, 35).map(r => r.join(',')).join('\n') || 'No sheet loaded.';
+        const prompt = 'Action: ' + action + '\nInstruction: ' + (custom || 'Perform the selected action accurately.') + '\n\nSheet Data (CSV):\n' + previewCsv;
+        const res = await askHiveCrestAI('You are an Excel formula and spreadsheet data specialist.', prompt);
+        setBadge('excel-badge', res.provider);
+        out.textContent = res.text;
+      } catch (err) {
+        out.textContent = 'Error: ' + err.message;
+      }
+      btn.disabled = false;
+    }
+
+    // --- EMAIL & MEMO DRAFTER ---
+    async function draftEmail() {
+      const btn = document.getElementById('email-btn');
+      const out = document.getElementById('email-output');
+      const tone = document.getElementById('email-tone').value;
+      const to = document.getElementById('email-to').value.trim() || 'Team';
+      const subject = document.getElementById('email-subject').value.trim() || 'Office Update';
+      const points = document.getElementById('email-points').value.trim();
+
+      if (!points) {
+        out.textContent = 'Please enter key points first.';
+        return;
+      }
+
+      btn.disabled = true;
+      out.textContent = 'Drafting message...';
+      setBadge('email-badge', '');
+
+      try {
+        const prompt = 'Tone: ' + tone + '\nRecipient: ' + to + '\nSubject: ' + subject + '\nKey Points:\n' + points;
+        const res = await askHiveCrestAI('Write a clear, ready-to-send business email or internal memo.', prompt);
+        setBadge('email-badge', res.provider);
+        out.textContent = res.text;
+      } catch (err) {
+        out.textContent = 'Error: ' + err.message;
+      }
+      btn.disabled = false;
+    }
+
+    // --- TASKS ---
+    let tasks = JSON.parse(localStorage.getItem('hc_tasks')) || [];
+
+    function renderTasks() {
+      const list = document.getElementById('task-list');
+      list.innerHTML = tasks.length ? '' : '<p style="color:var(--muted); font-size:0.88rem;">No tasks added yet.</p>';
+      tasks.forEach((t, idx) => {
+        const div = document.createElement('div');
+        div.className = 'task-item' + (t.done ? ' done' : '');
+        div.innerHTML = '<div style="display:flex; align-items:center; gap:0.6rem;">' +
+          '<input type="checkbox" ' + (t.done ? 'checked' : '') + ' onchange="toggleTask(' + idx + ')" />' +
+          '<span class="task-title"><strong>[' + t.prio + ']</strong> ' + escapeHtml(t.text) + (t.due ? ' (' + t.due + ')' : '') + '</span>' +
+          '</div>' +
+          '<button class="btn" onclick="deleteTask(' + idx + ')">Delete</button>';
+        list.appendChild(div);
+      });
+    }
+
+    function addTask() {
+      const text = document.getElementById('task-text').value.trim();
+      if (!text) return;
+      tasks.unshift({
+        text: text,
+        prio: document.getElementById('task-prio').value,
+        due: document.getElementById('task-due').value,
+        done: false
+      });
+      document.getElementById('task-text').value = '';
+      localStorage.setItem('hc_tasks', JSON.stringify(tasks));
+      renderTasks();
+    }
+
+    function toggleTask(idx) {
+      tasks[idx].done = !tasks[idx].done;
+      localStorage.setItem('hc_tasks', JSON.stringify(tasks));
+      renderTasks();
+    }
+
+    function deleteTask(idx) {
+      tasks.splice(idx, 1);
+      localStorage.setItem('hc_tasks', JSON.stringify(tasks));
+      renderTasks();
+    }
+
+    // --- EMPLOYEES (INDEXEDDB) ---
+    const staffList = ['Vigneswaran', 'Nandhini', 'Eswar', 'Guest User'];
+    let activeEmp = null;
+    let db = null;
+
+    const dbReq = indexedDB.open('HiveCrestStorage', 1);
+    dbReq.onupgradeneeded = (e) => {
+      e.target.result.createObjectStore('files', { keyPath: 'id', autoIncrement: true });
+    };
+    dbReq.onsuccess = (e) => { db = e.target.result; };
+
+    function renderEmpGrid() {
+      const wrap = document.getElementById('emp-cards');
+      wrap.innerHTML = staffList.map(name =>
+        '<div class="card module-card" onclick="openEmp(\'' + name + '\')">' +
+        '<span class="tag gold">Save Files Folder</span>' +
+        '<div><h4>' + name + '</h4><p>Open personal IndexedDB file storage and auto-saved workspace notes.</p></div>' +
+        '</div>'
+      ).join('');
+    }
+
+    function openEmp(name) {
+      activeEmp = name;
+      document.getElementById('emp-grid-wrap').style.display = 'none';
+      document.getElementById('emp-detail-wrap').style.display = 'block';
+      document.getElementById('emp-title').textContent = name + ' — Workspace';
+      document.getElementById('emp-notes').value = localStorage.getItem('hc_notes_' + name) || '';
+      loadEmpFiles();
+    }
+
+    function closeEmp() {
+      activeEmp = null;
+      document.getElementById('emp-detail-wrap').style.display = 'none';
+      document.getElementById('emp-grid-wrap').style.display = 'block';
+    }
+
+    function saveEmpNotes() {
+      if (activeEmp) {
+        localStorage.setItem('hc_notes_' + activeEmp, document.getElementById('emp-notes').value);
+      }
+    }
+
+    function saveEmpFile(e) {
+      const file = e.target.files[0];
+      if (!file || !db || !activeEmp) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const tx = db.transaction('files', 'readwrite');
+        tx.objectStore('files').add({
+          owner: activeEmp,
+          name: file.name,
+          type: file.type,
+          data: reader.result
+        });
+        tx.oncomplete = () => loadEmpFiles();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function loadEmpFiles() {
+      if (!db || !activeEmp) return;
+      const list = document.getElementById('emp-files-list');
+      const tx = db.transaction('files', 'readonly');
+      const req = tx.objectStore('files').getAll();
+      req.onsuccess = () => {
+        const mine = req.result.filter(f => f.owner === activeEmp);
+        list.innerHTML = mine.length ? '' : '<p style="color:var(--muted); font-size:0.85rem;">No files saved yet.</p>';
+        mine.forEach(f => {
+          const row = document.createElement('div');
+          row.className = 'task-item';
+          row.innerHTML = '<span style="font-size:0.85rem;">' + escapeHtml(f.name) + '</span>' +
+            '<div style="display:flex; gap:0.4rem;">' +
+            '<a class="btn" href="' + f.data + '" download="' + escapeHtml(f.name) + '">Download</a>' +
+            '<button class="btn" onclick="deleteEmpFile(' + f.id + ')">Delete</button>' +
+            '</div>';
+          list.appendChild(row);
+        });
+      };
+    }
+
+    function deleteEmpFile(id) {
+      if (!db) return;
+      const tx = db.transaction('files', 'readwrite');
+      tx.objectStore('files').delete(id);
+      tx.oncomplete = () => loadEmpFiles();
+    }
+
+    // --- UTILITIES ---
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
+    }
+
+    function copyEl(id) {
+      navigator.clipboard.writeText(document.getElementById(id).innerText);
+      alert('Copied to clipboard!');
+    }
+
+    function downloadText(id, filename) {
+      const blob = new Blob([document.getElementById(id).innerText], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    // Boot
+    renderChat();
+    renderTasks();
+    renderEmpGrid();
+  </script>
+</body>
+</html>
